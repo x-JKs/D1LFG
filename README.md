@@ -39,11 +39,11 @@ py -3.11 -m pip install -r requirements.txt
 py -3.11 desktop.py
 ```
 
-To build the portable EXE, run `Create-Release.bat` after pushing your code with `Update-GitHub.bat`. The release script builds the EXE, packages it with an empty `settings` folder, and uploads the ZIP to GitHub.
+To build and publish the portable EXE, run `Create-Release.bat`. It pushes any changed app files, picks the next version automatically, packages the EXE with an empty `settings` folder, and uploads the ZIP to GitHub.
 
 ## Updating this repository
 
-Double click `Update-GitHub.bat`, enter your GitHub token if asked, and describe the changes for the commit. Double click `Create-Release.bat` when you want a downloadable release; enter a version such as `v1.0.0` and a short note about what changed. Use a [fine-grained GitHub token](https://github.com/settings/personal-access-tokens/new) limited to `x-JKs/D1LFG` with **Contents: Read and write** permission. This is a GitHub token, not a Bungie API key. It is requested in the terminal and is not saved in this repository.
+Double click `Update-GitHub.bat` to push a code change without making a release. Double click `Create-Release.bat` to enter one note about what changed; it uses that note for the commit if needed and advances the release version automatically (`v1.0.0`, then `v1.0.1`, and so on). Use a [fine-grained GitHub token](https://github.com/settings/personal-access-tokens/new) limited to `x-JKs/D1LFG` with **Contents: Read and write** permission. This is a GitHub token, not a Bungie API key. It is requested in the terminal and is not saved in this repository.
 
 The scripts only stage the app source, logo, README, and publishing scripts. Build output and personal settings are ignored.
 

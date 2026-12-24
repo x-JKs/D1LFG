@@ -1,6 +1,6 @@
 param(
     [Parameter(Mandatory = $true)]
-    [ValidateSet('Update', 'Release')]
+    [ValidateSet('Update', 'Release', 'Version')]
     [string]$Action
 )
 
@@ -68,15 +68,16 @@ function Check-Remote {
 function Ensure-Identity {
     $name = (& git config user.name | Out-String).Trim()
     $email = (& git config user.email | Out-String).Trim()
-    if (-not $name) {
-        $name = (Read-Host 'Name to show on Git commits').Trim()
-        if (-not $name) { throw 'A commit name is required.' }
-        Run git @('config', '--local', 'user.name', $name)
-    }
+    if ($name -and $email) { return }
+    Ensure-GitHubAuth
+    $profileText = & gh api user --jq '{login: .login, id: .id}'
+    if ($LASTEXITCODE -ne 0) { throw 'Could not read your GitHub account for commit attribution.' }
+    $profile = ($profileText | Out-String).Trim() | ConvertFrom-Json
+    if (-not $profile.login -or -not $profile.id) { throw 'GitHub did not return an account name and ID.' }
+    if (-not $name) { Run git @('config', '--local', 'user.name', [string]$profile.login) }
     if (-not $email) {
-        $email = (Read-Host 'Email for Git commits (a GitHub no-reply email is fine)').Trim()
-        if (-not $email) { throw 'A commit email is required.' }
-        Run git @('config', '--local', 'user.email', $email)
+        $privateEmail = "$($profile.id)+$($profile.login)@users.noreply.github.com"
+        Run git @('config', '--local', 'user.email', $privateEmail)
     }
 }
 
@@ -102,7 +103,7 @@ function Ensure-GitHubAuth {
     Run gh @('auth', 'setup-git', '--hostname', 'github.com')
 }
 
-function Update-Code {
+function Update-Code([string]$commitMessage = '') {
     Check-Remote
     $files = @(
         '.gitignore', 'README.md', 'Update-GitHub.bat', 'Create-Release.bat',
@@ -116,7 +117,10 @@ function Update-Code {
         Write-Host 'Changes ready to publish:'
         Run git @('diff', '--cached', '--stat')
         Ensure-Identity
-        $message = (Read-Host 'Describe what changed for this commit').Trim()
+        $message = $commitMessage.Trim()
+        if (-not $message) {
+            $message = (Read-Host 'Describe what changed for this commit').Trim()
+        }
         if (-not $message) { throw 'No commit message entered. Nothing was published.' }
         Run git @('commit', '-m', $message)
     } elseif ($LASTEXITCODE -ne 0) {
@@ -133,24 +137,36 @@ function Update-Code {
     Write-Host "Code updated: https://github.com/$repository"
 }
 
+function Next-ReleaseVersion {
+    $tags = @(& git ls-remote --tags --refs origin 'refs/tags/v*')
+    if ($LASTEXITCODE -ne 0) { throw 'Could not check versions on GitHub.' }
+    $best = @(-1, -1, -1)
+    foreach ($tag in $tags) {
+        if ($tag -notmatch 'refs/tags/v(\d+)\.(\d+)\.(\d+)$') { continue }
+        $parts = @([int]$Matches[1], [int]$Matches[2], [int]$Matches[3])
+        if ($parts[0] -gt $best[0] -or
+            ($parts[0] -eq $best[0] -and $parts[1] -gt $best[1]) -or
+            ($parts[0] -eq $best[0] -and $parts[1] -eq $best[1] -and $parts[2] -gt $best[2])) {
+            $best = $parts
+        }
+    }
+    if ($best[0] -lt 0) { return 'v1.0.0' }
+    return "v$($best[0]).$($best[1]).$($best[2] + 1)"
+}
+
 function Make-Release {
-    Check-Remote
+    $notes = (Read-Host 'What changed? This is also the commit message if files changed').Trim()
+    if (-not $notes) { throw 'A description of the changes is required.' }
+    Update-Code $notes
     if (@(& git status --porcelain).Count -gt 0) {
-        throw 'There are unpublished file changes. Run Update-GitHub.bat first.'
+        throw 'Some file changes remain unpublished. Review them before releasing.'
     }
     $head = GitValue @('rev-parse', 'HEAD')
     if ($head -ne (GitValue @('rev-parse', 'origin/main'))) {
         throw 'The latest commit is not on GitHub yet. Run Update-GitHub.bat first.'
     }
-    $version = (Read-Host 'Release version, for example v1.0.0').Trim()
-    if ($version -notmatch '^v\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$') {
-        throw 'Use a version such as v1.0.0 or v1.0.0-beta.1.'
-    }
-    $existing = & git ls-remote --tags origin "refs/tags/$version"
-    if ($LASTEXITCODE -ne 0) { throw 'Could not check existing releases.' }
-    if ($existing) { throw "Version $version already exists on GitHub." }
-    $notes = (Read-Host 'What changed in this release?').Trim()
-    if (-not $notes) { throw 'Release notes are required.' }
+    $version = Next-ReleaseVersion
+    Write-Host "Publishing $version"
     Ensure-GitHubAuth
     if (-not (Get-Command py -ErrorAction SilentlyContinue)) {
         throw 'Install Python 3.11 to build the portable EXE.'
@@ -195,7 +211,13 @@ function Make-Release {
 
 try {
     Check-Repository
-    if ($Action -eq 'Update') { Update-Code } else { Make-Release }
+    if ($Action -eq 'Update') {
+        Update-Code
+    } elseif ($Action -eq 'Version') {
+        Write-Host (Next-ReleaseVersion)
+    } else {
+        Make-Release
+    }
     exit 0
 } catch {
     Write-Host "Error: $($_.Exception.Message)" -ForegroundColor Red
