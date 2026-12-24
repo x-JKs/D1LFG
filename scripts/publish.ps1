@@ -83,7 +83,8 @@ function Ensure-Identity {
 function Ensure-GitHubAuth {
     & gh auth status --hostname github.com *> $null
     if ($LASTEXITCODE -ne 0) {
-        Write-Host 'GitHub needs a personal access token with permission to write to D1LFG.'
+        Write-Host 'GitHub needs a personal access token for D1LFG with Contents: Read and write.'
+        Write-Host 'Use a GitHub token here, not your Bungie API key.'
         Write-Host 'The token will not be shown while you type or saved in this project.'
         $secure = Read-Host 'GitHub token' -AsSecureString
         if ($secure.Length -eq 0) { throw 'A GitHub token is required.' }

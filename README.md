@@ -43,7 +43,7 @@ To build the portable EXE, run `Create-Release.bat` after pushing your code with
 
 ## Updating this repository
 
-Double click `Update-GitHub.bat`, enter your GitHub token if asked, and describe the changes for the commit. Double click `Create-Release.bat` when you want a downloadable release; enter a version such as `v1.0.0` and a short note about what changed. The token is requested in the terminal and is not saved in this repository.
+Double click `Update-GitHub.bat`, enter your GitHub token if asked, and describe the changes for the commit. Double click `Create-Release.bat` when you want a downloadable release; enter a version such as `v1.0.0` and a short note about what changed. Use a [fine-grained GitHub token](https://github.com/settings/personal-access-tokens/new) limited to `x-JKs/D1LFG` with **Contents: Read and write** permission. This is a GitHub token, not a Bungie API key. It is requested in the terminal and is not saved in this repository.
 
 The scripts only stage the app source, logo, README, and publishing scripts. Build output and personal settings are ignored.
 
