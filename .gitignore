@@ -1,0 +1,17 @@
+# Only the reviewed source and publishing files are eligible for GitHub.
+*
+!.gitignore
+!README.md
+!Update-GitHub.bat
+!Create-Release.bat
+!requirements.txt
+!desktop.py
+!xbox_auth.py
+!rta.py
+!index.html
+!icon.ico
+!icon.png
+!assets/
+!assets/logo.png
+!scripts/
+!scripts/publish.ps1

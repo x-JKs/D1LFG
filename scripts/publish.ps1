@@ -1,0 +1,204 @@
+param(
+    [Parameter(Mandatory = $true)]
+    [ValidateSet('Update', 'Release')]
+    [string]$Action
+)
+
+Set-StrictMode -Version Latest
+$ErrorActionPreference = 'Stop'
+$repo = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
+$repository = 'x-JKs/D1LFG'
+$tokenWasEntered = $false
+Set-Location -LiteralPath $repo
+
+function Run([string]$program, [string[]]$arguments) {
+    & $program @arguments
+    if ($LASTEXITCODE -ne 0) {
+        throw "$program failed with exit code $LASTEXITCODE."
+    }
+}
+
+function GitValue([string[]]$arguments) {
+    $value = & git @arguments
+    if ($LASTEXITCODE -ne 0) {
+        throw "Could not read Git state: git $($arguments -join ' ')"
+    }
+    return ($value | Out-String).Trim()
+}
+
+function Check-Repository {
+    foreach ($program in @('git', 'gh')) {
+        if (-not (Get-Command $program -ErrorAction SilentlyContinue)) {
+            throw "Install $program and try again."
+        }
+    }
+    $gitRoot = (GitValue @('rev-parse', '--show-toplevel')).Replace('/', '\')
+    if ($gitRoot -ne $repo) {
+        throw "Run this script from the D1 LFG source folder that is connected to Git."
+    }
+    $remote = GitValue @('remote', 'get-url', 'origin')
+    if ($remote -notmatch '^https://github\.com/x-JKs/D1LFG(?:\.git)?$') {
+        throw "Git origin points to $remote, not $repository."
+    }
+    if ((GitValue @('branch', '--show-current')) -ne 'main') {
+        throw 'Switch to the main branch before publishing.'
+    }
+    $allowed = @(
+        '.gitignore', 'README.md', 'Update-GitHub.bat', 'Create-Release.bat',
+        'requirements.txt', 'desktop.py', 'xbox_auth.py', 'rta.py',
+        'index.html', 'icon.ico', 'icon.png', 'assets/logo.png',
+        'scripts/publish.ps1'
+    )
+    $tracked = @(& git ls-files)
+    if ($LASTEXITCODE -ne 0) { throw 'Could not inspect tracked files.' }
+    $unexpected = @($tracked | Where-Object { $_ -notin $allowed })
+    if ($unexpected.Count) {
+        throw "Unexpected tracked file(s): $($unexpected -join ', '). Remove these from Git before publishing."
+    }
+}
+
+function Check-Remote {
+    Run git @('fetch', 'origin', 'main')
+    & git merge-base --is-ancestor origin/main HEAD
+    if ($LASTEXITCODE -ne 0) {
+        throw 'GitHub has newer changes. Pull and review them before publishing; this script will not overwrite them.'
+    }
+}
+
+function Ensure-Identity {
+    $name = (& git config user.name | Out-String).Trim()
+    $email = (& git config user.email | Out-String).Trim()
+    if (-not $name) {
+        $name = (Read-Host 'Name to show on Git commits').Trim()
+        if (-not $name) { throw 'A commit name is required.' }
+        Run git @('config', '--local', 'user.name', $name)
+    }
+    if (-not $email) {
+        $email = (Read-Host 'Email for Git commits (a GitHub no-reply email is fine)').Trim()
+        if (-not $email) { throw 'A commit email is required.' }
+        Run git @('config', '--local', 'user.email', $email)
+    }
+}
+
+function Ensure-GitHubAuth {
+    & gh auth status --hostname github.com *> $null
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host 'GitHub needs a personal access token with permission to write to D1LFG.'
+        Write-Host 'The token will not be shown while you type or saved in this project.'
+        $secure = Read-Host 'GitHub token' -AsSecureString
+        if ($secure.Length -eq 0) { throw 'A GitHub token is required.' }
+        $pointer = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+        try {
+            $env:GH_TOKEN = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($pointer)
+            $script:tokenWasEntered = $true
+        } finally {
+            [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($pointer)
+        }
+        & gh auth status --hostname github.com *> $null
+        if ($LASTEXITCODE -ne 0) { throw 'GitHub rejected this token.' }
+    }
+    # gh's credential helper reads GH_TOKEN from this process for Git pushes.
+    Run gh @('auth', 'setup-git', '--hostname', 'github.com')
+}
+
+function Update-Code {
+    Check-Remote
+    $files = @(
+        '.gitignore', 'README.md', 'Update-GitHub.bat', 'Create-Release.bat',
+        'requirements.txt', 'desktop.py', 'xbox_auth.py', 'rta.py',
+        'index.html', 'icon.ico', 'icon.png', 'assets/logo.png',
+        'scripts/publish.ps1'
+    )
+    Run git (@('add', '--') + $files)
+    & git diff --cached --quiet
+    if ($LASTEXITCODE -eq 1) {
+        Write-Host 'Changes ready to publish:'
+        Run git @('diff', '--cached', '--stat')
+        Ensure-Identity
+        $message = (Read-Host 'Describe what changed for this commit').Trim()
+        if (-not $message) { throw 'No commit message entered. Nothing was published.' }
+        Run git @('commit', '-m', $message)
+    } elseif ($LASTEXITCODE -ne 0) {
+        throw 'Could not inspect staged changes.'
+    }
+    $head = GitValue @('rev-parse', 'HEAD')
+    $remoteHead = GitValue @('rev-parse', 'origin/main')
+    if ($head -eq $remoteHead) {
+        Write-Host 'GitHub is already up to date.'
+        return
+    }
+    Ensure-GitHubAuth
+    Run git @('push', 'origin', 'main')
+    Write-Host "Code updated: https://github.com/$repository"
+}
+
+function Make-Release {
+    Check-Remote
+    if (@(& git status --porcelain).Count -gt 0) {
+        throw 'There are unpublished file changes. Run Update-GitHub.bat first.'
+    }
+    $head = GitValue @('rev-parse', 'HEAD')
+    if ($head -ne (GitValue @('rev-parse', 'origin/main'))) {
+        throw 'The latest commit is not on GitHub yet. Run Update-GitHub.bat first.'
+    }
+    $version = (Read-Host 'Release version, for example v1.0.0').Trim()
+    if ($version -notmatch '^v\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$') {
+        throw 'Use a version such as v1.0.0 or v1.0.0-beta.1.'
+    }
+    $existing = & git ls-remote --tags origin "refs/tags/$version"
+    if ($LASTEXITCODE -ne 0) { throw 'Could not check existing releases.' }
+    if ($existing) { throw "Version $version already exists on GitHub." }
+    $notes = (Read-Host 'What changed in this release?').Trim()
+    if (-not $notes) { throw 'Release notes are required.' }
+    Ensure-GitHubAuth
+    if (-not (Get-Command py -ErrorAction SilentlyContinue)) {
+        throw 'Install Python 3.11 to build the portable EXE.'
+    }
+    Run py @('-3.11', '-m', 'pip', 'install', '-r', 'requirements.txt')
+    $dist = Join-Path $repo 'dist'
+    $build = Join-Path $repo 'build'
+    Run py @(
+        '-3.11', '-m', 'PyInstaller', '--noconfirm', '--clean', '--windowed',
+        '--onefile', '--name', 'DestinyXboxLFG-Portable',
+        '--icon', (Join-Path $repo 'icon.ico'),
+        '--add-data', "$(Join-Path $repo 'index.html');.",
+        '--distpath', $dist, '--workpath', $build, '--specpath', $build,
+        (Join-Path $repo 'desktop.py')
+    )
+    $exe = Join-Path $dist 'DestinyXboxLFG-Portable.exe'
+    if (-not (Test-Path -LiteralPath $exe)) { throw 'The portable EXE was not built.' }
+    $zip = Join-Path $dist "D1LFG-$version-Windows-Portable.zip"
+    if (Test-Path -LiteralPath $zip) { Remove-Item -LiteralPath $zip -Force }
+    Add-Type -AssemblyName System.IO.Compression
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    $archive = [System.IO.Compression.ZipFile]::Open($zip, [System.IO.Compression.ZipArchiveMode]::Create)
+    try {
+        $null = [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile(
+            $archive, $exe, 'DestinyXboxLFG-Portable.exe',
+            [System.IO.Compression.CompressionLevel]::Optimal
+        )
+        $null = $archive.CreateEntry('settings/')
+    } finally {
+        $archive.Dispose()
+    }
+    $notesFile = Join-Path $dist "release-notes-$version.txt"
+    [System.IO.File]::WriteAllText($notesFile, $notes, [System.Text.UTF8Encoding]::new($false))
+    Write-Host "Uploading $zip"
+    Run gh @(
+        'release', 'create', $version, $zip, '--repo', $repository,
+        '--target', $head, '--title', "D1 LFG $version",
+        '--notes-file', $notesFile
+    )
+    Write-Host "Release published: https://github.com/$repository/releases/tag/$version"
+}
+
+try {
+    Check-Repository
+    if ($Action -eq 'Update') { Update-Code } else { Make-Release }
+    exit 0
+} catch {
+    Write-Host "Error: $($_.Exception.Message)" -ForegroundColor Red
+    exit 1
+} finally {
+    if ($tokenWasEntered) { Remove-Item Env:GH_TOKEN -ErrorAction SilentlyContinue }
+}
