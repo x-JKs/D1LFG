@@ -10,6 +10,22 @@ $repo = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $repository = 'x-JKs/D1LFG'
 $tokenWasEntered = $false
 $authVerified = $false
+$publishFiles = @(
+    '.gitignore',
+    '.gitattributes',
+    'README.md',
+    'Update-GitHub.bat',
+    'Create-Release.bat',
+    'requirements.txt',
+    'desktop.py',
+    'xbox_auth.py',
+    'rta.py',
+    'index.html',
+    'icon.ico',
+    'icon.png',
+    'assets/logo.png',
+    'scripts/publish.ps1'
+)
 Set-Location -LiteralPath $repo
 
 function Run([string]$program, [string[]]$arguments) {
@@ -44,15 +60,11 @@ function Check-Repository {
     if ((GitValue @('branch', '--show-current')) -ne 'main') {
         throw 'Switch to the main branch before publishing.'
     }
-    $allowed = @(
-        '.gitignore', 'README.md', 'Update-GitHub.bat', 'Create-Release.bat',
-        'requirements.txt', 'desktop.py', 'xbox_auth.py', 'rta.py',
-        'index.html', 'icon.ico', 'icon.png', 'assets/logo.png',
-        'scripts/publish.ps1'
-    )
     $tracked = @(& git ls-files)
-    if ($LASTEXITCODE -ne 0) { throw 'Could not inspect tracked files.' }
-    $unexpected = @($tracked | Where-Object { $_ -notin $allowed })
+    if ($LASTEXITCODE -ne 0) {
+        throw 'Could not inspect tracked files.'
+    }
+    $unexpected = @($tracked | Where-Object { $_ -notin $publishFiles })
     if ($unexpected.Count) {
         throw "Unexpected tracked file(s): $($unexpected -join ', '). Remove these from Git before publishing."
     }
@@ -69,13 +81,21 @@ function Check-Remote {
 function Ensure-Identity {
     $name = (& git config user.name | Out-String).Trim()
     $email = (& git config user.email | Out-String).Trim()
-    if ($name -and $email) { return }
+    if ($name -and $email) {
+        return
+    }
     Ensure-GitHubAuth
     $profileText = & gh api user --jq '{login: .login, id: .id}'
-    if ($LASTEXITCODE -ne 0) { throw 'Could not read your GitHub account for commit attribution.' }
+    if ($LASTEXITCODE -ne 0) {
+        throw 'Could not read your GitHub account for commit attribution.'
+    }
     $profile = ($profileText | Out-String).Trim() | ConvertFrom-Json
-    if (-not $profile.login -or -not $profile.id) { throw 'GitHub did not return an account name and ID.' }
-    if (-not $name) { Run git @('config', '--local', 'user.name', [string]$profile.login) }
+    if (-not $profile.login -or -not $profile.id) {
+        throw 'GitHub did not return an account name and ID.'
+    }
+    if (-not $name) {
+        Run git @('config', '--local', 'user.name', [string]$profile.login)
+    }
     if (-not $email) {
         $privateEmail = "$($profile.id)+$($profile.login)@users.noreply.github.com"
         Run git @('config', '--local', 'user.email', $privateEmail)
@@ -83,12 +103,16 @@ function Ensure-Identity {
 }
 
 function Ensure-GitHubAuth {
-    if ($script:authVerified) { return }
+    if ($script:authVerified) {
+        return
+    }
     if (-not $env:GH_TOKEN) {
         Write-Host 'Enter a GitHub key for D1LFG with Contents: Read and write.'
         Write-Host 'This is not your Bungie API key. It will not be shown or saved.'
         $secure = Read-Host 'GitHub token' -AsSecureString
-        if ($secure.Length -eq 0) { throw 'A GitHub token is required.' }
+        if ($secure.Length -eq 0) {
+            throw 'A GitHub token is required.'
+        }
         $pointer = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
         try {
             $env:GH_TOKEN = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($pointer)
@@ -102,11 +126,16 @@ function Ensure-GitHubAuth {
         $ErrorActionPreference = 'Continue'
         $account = & gh api user --jq .login 2>$null
         $authExitCode = $LASTEXITCODE
+        $canPush = & gh api "repos/$repository" --jq .permissions.push 2>$null
+        $permissionExitCode = $LASTEXITCODE
     } finally {
         $ErrorActionPreference = $previousPreference
     }
     if ($authExitCode -ne 0 -or -not $account) {
         throw 'GitHub rejected this key. Check that it is a GitHub token with access to D1LFG.'
+    }
+    if ($permissionExitCode -ne 0 -or [string]$canPush -ne 'true') {
+        throw 'This key cannot write to D1LFG. In GitHub token settings, select the D1LFG repository and set Contents to Read and write.'
     }
     $script:authVerified = $true
     Write-Host "GitHub key accepted for $account."
@@ -114,13 +143,7 @@ function Ensure-GitHubAuth {
 
 function Update-Code([string]$commitMessage = '') {
     Check-Remote
-    $files = @(
-        '.gitignore', 'README.md', 'Update-GitHub.bat', 'Create-Release.bat',
-        'requirements.txt', 'desktop.py', 'xbox_auth.py', 'rta.py',
-        'index.html', 'icon.ico', 'icon.png', 'assets/logo.png',
-        'scripts/publish.ps1'
-    )
-    Run git (@('add', '--') + $files)
+    Run git (@('add', '--') + $publishFiles)
     & git diff --cached --quiet
     if ($LASTEXITCODE -eq 1) {
         Write-Host 'Changes ready to publish:'
@@ -130,7 +153,9 @@ function Update-Code([string]$commitMessage = '') {
         if (-not $message) {
             $message = (Read-Host 'Describe what changed for this commit').Trim()
         }
-        if (-not $message) { throw 'No commit message entered. Nothing was published.' }
+        if (-not $message) {
+            throw 'No commit message entered. Nothing was published.'
+        }
         Run git @('commit', '-m', $message)
     } elseif ($LASTEXITCODE -ne 0) {
         throw 'Could not inspect staged changes.'
@@ -142,17 +167,20 @@ function Update-Code([string]$commitMessage = '') {
         return
     }
     Ensure-GitHubAuth
-    # Use the token for this push only; do not save it in Git's credential store.
     Run git @('-c', 'credential.helper=', '-c', 'credential.helper=!gh auth git-credential', 'push', 'origin', 'main')
     Write-Host "Code updated: https://github.com/$repository"
 }
 
 function Next-ReleaseVersion {
     $tags = @(& git ls-remote --tags --refs origin 'refs/tags/v*')
-    if ($LASTEXITCODE -ne 0) { throw 'Could not check versions on GitHub.' }
+    if ($LASTEXITCODE -ne 0) {
+        throw 'Could not check versions on GitHub.'
+    }
     $best = @(-1, -1, -1)
     foreach ($tag in $tags) {
-        if ($tag -notmatch 'refs/tags/v(\d+)\.(\d+)\.(\d+)$') { continue }
+        if ($tag -notmatch 'refs/tags/v(\d+)\.(\d+)\.(\d+)$') {
+            continue
+        }
         $parts = @([int]$Matches[1], [int]$Matches[2], [int]$Matches[3])
         if ($parts[0] -gt $best[0] -or
             ($parts[0] -eq $best[0] -and $parts[1] -gt $best[1]) -or
@@ -160,13 +188,17 @@ function Next-ReleaseVersion {
             $best = $parts
         }
     }
-    if ($best[0] -lt 0) { return 'v1.0.0' }
+    if ($best[0] -lt 0) {
+        return 'v1.0.0'
+    }
     return "v$($best[0]).$($best[1]).$($best[2] + 1)"
 }
 
 function Make-Release {
     $notes = (Read-Host 'What changed? This is also the commit message if files changed').Trim()
-    if (-not $notes) { throw 'A description of the changes is required.' }
+    if (-not $notes) {
+        throw 'A description of the changes is required.'
+    }
     Update-Code $notes
     if (@(& git status --porcelain).Count -gt 0) {
         throw 'Some file changes remain unpublished. Review them before releasing.'
@@ -193,9 +225,13 @@ function Make-Release {
         (Join-Path $repo 'desktop.py')
     )
     $exe = Join-Path $dist 'DestinyXboxLFG-Portable.exe'
-    if (-not (Test-Path -LiteralPath $exe)) { throw 'The portable EXE was not built.' }
+    if (-not (Test-Path -LiteralPath $exe)) {
+        throw 'The portable EXE was not built.'
+    }
     $zip = Join-Path $dist "D1LFG-$version-Windows-Portable.zip"
-    if (Test-Path -LiteralPath $zip) { Remove-Item -LiteralPath $zip -Force }
+    if (Test-Path -LiteralPath $zip) {
+        Remove-Item -LiteralPath $zip -Force
+    }
     Add-Type -AssemblyName System.IO.Compression
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     $archive = [System.IO.Compression.ZipFile]::Open($zip, [System.IO.Compression.ZipArchiveMode]::Create)
@@ -211,11 +247,15 @@ function Make-Release {
     $notesFile = Join-Path $dist "release-notes-$version.txt"
     [System.IO.File]::WriteAllText($notesFile, $notes, [System.Text.UTF8Encoding]::new($false))
     Write-Host "Uploading $zip"
-    Run gh @(
-        'release', 'create', $version, $zip, '--repo', $repository,
-        '--target', $head, '--title', "D1 LFG $version",
-        '--notes-file', $notesFile
-    )
+    try {
+        Run gh @(
+            'release', 'create', $version, $zip, '--repo', $repository,
+            '--target', $head, '--title', "D1 LFG $version",
+            '--notes-file', $notesFile
+        )
+    } catch {
+        throw "GitHub did not accept the release. If you saw HTTP 403, check that your token selects D1LFG and has Contents: Read and write. The built ZIP remains at $zip."
+    }
     Write-Host "Release published: https://github.com/$repository/releases/tag/$version"
 }
 
@@ -235,5 +275,7 @@ try {
     Write-Host "Error: $($_.Exception.Message)" -ForegroundColor Red
     exit 1
 } finally {
-    if ($tokenWasEntered) { Remove-Item Env:GH_TOKEN -ErrorAction SilentlyContinue }
+    if ($tokenWasEntered) {
+        Remove-Item Env:GH_TOKEN -ErrorAction SilentlyContinue
+    }
 }

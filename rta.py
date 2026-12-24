@@ -22,7 +22,9 @@ class RealTimeConnection:
         if self.thread and self.thread.is_alive():
             return
         self.stopping = False
-        self.thread = threading.Thread(target=lambda: asyncio.run(self._loop()), daemon=True)
+        self.thread = threading.Thread(
+            target=lambda: asyncio.run(self._loop()), daemon=True
+        )
         self.thread.start()
 
     async def _loop(self):
@@ -38,10 +40,19 @@ class RealTimeConnection:
                     open_timeout=12,
                 ) as socket:
                     self.socket = socket
-                    await socket.send(json.dumps([1, 1, "https://sessiondirectory.xboxlive.com/connections/"]))
+                    await socket.send(
+                        json.dumps(
+                            [1, 1, "https://sessiondirectory.xboxlive.com/connections/"]
+                        )
+                    )
                     async for raw in socket:
                         message = json.loads(raw)
-                        if len(message) > 4 and message[0] == 1 and message[1] == 1 and message[2] == 0:
+                        if (
+                            len(message) > 4
+                            and message[0] == 1
+                            and message[1] == 1
+                            and message[2] == 0
+                        ):
                             self.connection_id = message[4].get("ConnectionId")
                             if self.connection_id:
                                 self.ready.set()
@@ -58,4 +69,6 @@ class RealTimeConnection:
         self.connection_id = None
         self.ready.clear()
         if self.loop and self.socket:
-            self.loop.call_soon_threadsafe(lambda: asyncio.create_task(self.socket.close()))
+            self.loop.call_soon_threadsafe(
+                lambda: asyncio.create_task(self.socket.close())
+            )

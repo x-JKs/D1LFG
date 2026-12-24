@@ -1,149 +1,2458 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Destiny LFG</title>
-<style>
-:root{color-scheme:dark;--bg:#0b0b0c;--surface:#141416;--surface2:#1b1b1e;--border:#2d2d31;--text:#f1f1f2;--muted:#99999e;--soft:#c6c6c9}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:Segoe UI,Arial,sans-serif}button,input{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,.card:focus-visible{outline:2px solid #ddd;outline-offset:2px}
-.app{height:100%;display:flex;flex-direction:column;border-radius:12px;overflow:hidden}html.maximized .app{border-radius:0}.titlebar{height:38px;flex:none;display:flex;background:var(--bg);border:0;user-select:none}.drag{flex:1}.window-controls{display:flex}.window-controls button{width:46px;border:0;background:transparent;color:#b5b5ba;font-size:16px;transition:background .15s}.window-controls button:hover{background:#252529;color:white}.window-controls button.close:hover{background:#ac3f46}
-.scroll{flex:1;overflow:auto;scrollbar-color:#45454a #101012;scrollbar-width:thin}.container{max-width:1080px;margin:0 auto;padding:39px 32px 70px}.header{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;padding-bottom:26px;border-bottom:1px solid var(--border)}.eyebrow{color:#9d9da3;font-size:11px;font-weight:700;letter-spacing:1.9px;text-transform:uppercase}.header h1{font-size:30px;letter-spacing:-.8px;line-height:1.15;margin:8px 0 0;font-weight:650}.header-side{color:#9a9aa0;font-size:12px;text-align:right;line-height:1.6}.account-name{color:#e5e5e8;font-weight:650}.toolbar{display:flex;gap:10px;align-items:center;padding:22px 0 18px}.search{flex:1;position:relative}.search svg{position:absolute;top:13px;left:15px;opacity:.55}.search input{width:100%;height:45px;padding:0 14px 0 44px;border:1px solid #37373d;background:#17171a;color:#eee;border-radius:7px;outline:0;font-size:13px;transition:border .16s,background .16s}.search input:focus{border-color:#a6a6ac;background:#1c1c20}.search input::placeholder{color:#77777e}.btn{height:45px;border-radius:7px;padding:0 17px;border:1px solid #4b4b51;background:#1d1d21;color:#ededf0;font-size:12px;font-weight:650;transition:background .15s,border-color .15s}.btn:hover{background:#303035;border-color:#727279}.btn.primary{background:#e4e4e6;color:#111113;border-color:#e4e4e6}.btn.primary:hover{background:#fff}.btn:disabled{opacity:.45;cursor:default}.section-head{display:flex;align-items:center;justify-content:space-between;margin:8px 0 14px;color:#b5b5b9;font-size:12px}.section-head strong{color:#eee;font-weight:650}.updated{color:#818187}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card{width:100%;min-height:150px;padding:17px 18px;border:1px solid #313137;border-radius:8px;background:var(--surface);text-align:left;color:inherit;display:flex;flex-direction:column;transition:background .16s,border-color .16s,transform .16s}.card:hover{background:#1e1e22;border-color:#77777d;transform:translateY(-1px)}.card-head{display:flex;align-items:center;gap:11px;min-width:0}.avatar{width:38px;height:38px;flex:none;border-radius:50%;background:#39393e;object-fit:cover;border:1px solid #4b4b52}.avatar-fallback{display:grid;place-items:center;font-size:16px;font-weight:700;color:#eee}.host{min-width:0;flex:1;font-size:12px;font-weight:650;color:#e4e4e7;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.time{font-size:11px;color:#8b8b90;white-space:nowrap}.description{font-size:15px;font-weight:600;line-height:1.42;margin:16px 0 15px;color:#f3f3f4;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;min-height:42px}.card-foot{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:auto}.pill{border:1px solid #3e3e43;background:#222226;color:#c4c4c9;border-radius:5px;padding:5px 7px;font-size:10px;line-height:1}.slots{color:#ededf0;font-weight:700}.more{margin-left:auto;color:#a4a4aa;font-size:11px}.empty{border:1px dashed #39393f;background:#131315;border-radius:8px;padding:65px 24px;text-align:center;color:#a4a4aa}.empty h2{font-size:17px;font-weight:600;color:#eee;margin:0 0 8px}.empty p{font-size:13px;line-height:1.6;margin:0 auto 20px;max-width:440px}.login-code{font-size:29px;letter-spacing:5px;color:#fff;font-weight:700;margin:12px 0 20px;user-select:all}.error{color:#f0a0a0}.footbar{height:35px;background:#101012;border-top:1px solid #242428;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 22px;color:#85858c;font-size:11px}.footbar span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:80%}
-.backdrop{position:fixed;inset:38px 0 0;background:#000b;display:flex;justify-content:flex-end;z-index:5;opacity:0;pointer-events:none;transition:opacity .18s}.backdrop.show{opacity:1;pointer-events:auto}.drawer{width:min(500px,100%);height:100%;background:#171719;border-left:1px solid #38383d;box-shadow:-12px 0 30px #0006;display:flex;flex-direction:column;transform:translateX(25px);transition:transform .18s}.backdrop.show .drawer{transform:translateX(0)}.drawer-top{height:63px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 24px;border-bottom:1px solid #333338}.drawer-top strong{font-size:13px;font-weight:650}.icon-btn{width:32px;height:32px;border:1px solid #44444a;border-radius:6px;background:#242428;color:#ddd;font-size:18px}.icon-btn:hover{background:#35353b}.drawer-body{overflow:auto;padding:26px}.profile{display:flex;align-items:center;gap:14px;padding-bottom:23px;border-bottom:1px solid #35353a}.profile .avatar{width:56px;height:56px}.profile-name{font-size:16px;font-weight:650}.profile-sub{font-size:12px;color:#94949b;margin-top:4px}.detail-label{font-size:10px;letter-spacing:1.4px;text-transform:uppercase;color:#85858b;margin:26px 0 9px;font-weight:700}.detail-description{font-size:19px;line-height:1.45;font-weight:600;white-space:pre-wrap;word-break:break-word}.detail-meta{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}.meta-box{border:1px solid #39393f;background:#202023;border-radius:7px;padding:14px}.meta-box small{display:block;font-size:11px;color:#929299;margin-bottom:7px}.meta-box strong{font-size:14px;font-weight:650}.tags{display:flex;flex-wrap:wrap;gap:7px}.drawer-actions{margin-top:auto;padding:18px 24px;border-top:1px solid #35353a}.drawer-actions .btn{width:100%}.note{font-size:11px;line-height:1.5;color:#8e8e95;text-align:center;margin:10px 0 0}.result{font-size:12px;line-height:1.5;margin:0 0 12px;color:#e2e2e5}.result.error{color:#ef9b9b}
-@media(max-width:780px){.container{padding:30px 20px 50px}.grid{grid-template-columns:1fr}.header h1{font-size:25px}.toolbar{flex-wrap:wrap}.search{flex-basis:100%}.header-side{display:none}}
-.header-side{display:flex;align-items:center;gap:12px;text-align:left}.account-avatar{width:38px;height:38px;border-radius:50%;object-fit:cover;background:#333;border:1px solid #555;flex:none}.account-meta{min-width:0}.account-name{display:block;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}.settings-btn,.back-btn{width:38px;height:38px;flex:none;display:grid;place-items:center;padding:0;border:0;border-radius:8px;background:transparent;color:#bfc0c4;transition:background-color .16s ease,color .16s ease,transform .16s ease}.settings-btn:hover,.back-btn:hover{background:#242428;color:#f4f4f5}.settings-btn svg,.back-btn svg{display:block;width:20px;height:20px;stroke-linecap:round;stroke-linejoin:round}.settings-btn:hover{background:transparent;color:#fff}.settings-btn svg{transform:translateZ(0);backface-visibility:hidden;will-change:transform}.settings-btn:hover svg{animation:cog-spin 1.8s linear infinite}@keyframes cog-spin{from{transform:translateZ(0) rotate(0deg)}to{transform:translateZ(0) rotate(360deg)}}.back-btn svg{width:19px;height:19px}.card.friend{border-color:#477c59;background:#142019}.card.friend:hover{border-color:#74b98b;background:#1b2b21}.friend-badge{display:inline-flex;align-items:center;gap:4px;margin-left:8px;padding:3px 6px;border:1px solid #57976c;border-radius:4px;color:#b5e6c4;background:#21382a;font-size:10px;font-weight:650;white-space:nowrap}.friend-badge svg{width:11px;height:11px}.profile-name-row{display:flex;align-items:center;gap:4px;flex-wrap:wrap}.settings-overlay{position:fixed;inset:38px 0 0;background:#000b;display:flex;align-items:center;justify-content:center;padding:24px;z-index:7;opacity:0;pointer-events:none;transition:opacity .18s}.settings-overlay.show{opacity:1;pointer-events:auto}.settings-panel{width:min(520px,100%);background:#1a1a1d;border:1px solid #424248;border-radius:11px;box-shadow:0 22px 60px #0008;transform:translateY(12px);transition:transform .18s}.settings-overlay.show .settings-panel{transform:translateY(0)}.settings-top{height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;border-bottom:1px solid #37373d}.settings-top strong{font-size:15px}.settings-body{padding:23px}.settings-body label{display:block;font-size:13px;font-weight:650;margin-bottom:9px}.settings-body textarea{width:100%;height:124px;resize:vertical;border:1px solid #47474e;border-radius:7px;background:#111113;color:#f1f1f2;padding:12px;font:13px/1.5 Segoe UI,Arial,sans-serif;outline:none}.settings-body textarea:focus{border-color:#c3c3c8}.settings-help{font-size:12px;line-height:1.55;color:#a5a5ab;margin:11px 0 0}.settings-bottom{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:16px 23px;border-top:1px solid #37373d}.settings-result{font-size:12px;color:#ceced2}.settings-result.error{color:#efa0a0}.settings-actions{display:flex;gap:8px}.detail-friend{margin-left:0}@media(max-width:780px){.header-side{display:flex}.account-meta{display:none}.header{align-items:center}.account-avatar{width:34px;height:34px}}
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Destiny LFG</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0b0b0c;
+        --surface: #141416;
+        --surface2: #1b1b1e;
+        --border: #2d2d31;
+        --text: #f1f1f2;
+        --muted: #99999e;
+        --soft: #c6c6c9;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: var(--bg);
+        color: var(--text);
+        font-family:
+          Segoe UI,
+          Arial,
+          sans-serif;
+      }
+      button,
+      input {
+        font: inherit;
+      }
+      button {
+        cursor: pointer;
+      }
+      button:focus-visible,
+      input:focus-visible,
+      .card:focus-visible {
+        outline: 2px solid #ddd;
+        outline-offset: 2px;
+      }
+      .app {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        border-radius: 12px;
+        overflow: hidden;
+      }
+      html.maximized .app {
+        border-radius: 0;
+      }
+      .titlebar {
+        height: 38px;
+        flex: none;
+        display: flex;
+        background: var(--bg);
+        border: 0;
+        user-select: none;
+      }
+      .drag {
+        flex: 1;
+      }
+      .window-controls {
+        display: flex;
+      }
+      .window-controls button {
+        width: 46px;
+        border: 0;
+        background: transparent;
+        color: #b5b5ba;
+        font-size: 16px;
+        transition: background 0.15s;
+      }
+      .window-controls button:hover {
+        background: #252529;
+        color: white;
+      }
+      .window-controls button.close:hover {
+        background: #ac3f46;
+      }
+      .scroll {
+        flex: 1;
+        overflow: auto;
+        scrollbar-color: #45454a #101012;
+        scrollbar-width: thin;
+      }
+      .container {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 39px 32px 70px;
+      }
+      .header {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 20px;
+        padding-bottom: 26px;
+        border-bottom: 1px solid var(--border);
+      }
+      .eyebrow {
+        color: #9d9da3;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 1.9px;
+        text-transform: uppercase;
+      }
+      .header h1 {
+        font-size: 30px;
+        letter-spacing: -0.8px;
+        line-height: 1.15;
+        margin: 8px 0 0;
+        font-weight: 650;
+      }
+      .header-side {
+        color: #9a9aa0;
+        font-size: 12px;
+        text-align: right;
+        line-height: 1.6;
+      }
+      .account-name {
+        color: #e5e5e8;
+        font-weight: 650;
+      }
+      .toolbar {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        padding: 22px 0 18px;
+      }
+      .search {
+        flex: 1;
+        position: relative;
+      }
+      .search svg {
+        position: absolute;
+        top: 13px;
+        left: 15px;
+        opacity: 0.55;
+      }
+      .search input {
+        width: 100%;
+        height: 45px;
+        padding: 0 14px 0 44px;
+        border: 1px solid #37373d;
+        background: #17171a;
+        color: #eee;
+        border-radius: 7px;
+        outline: 0;
+        font-size: 13px;
+        transition:
+          border 0.16s,
+          background 0.16s;
+      }
+      .search input:focus {
+        border-color: #a6a6ac;
+        background: #1c1c20;
+      }
+      .search input::placeholder {
+        color: #77777e;
+      }
+      .btn {
+        height: 45px;
+        border-radius: 7px;
+        padding: 0 17px;
+        border: 1px solid #4b4b51;
+        background: #1d1d21;
+        color: #ededf0;
+        font-size: 12px;
+        font-weight: 650;
+        transition:
+          background 0.15s,
+          border-color 0.15s;
+      }
+      .btn:hover {
+        background: #303035;
+        border-color: #727279;
+      }
+      .btn.primary {
+        background: #e4e4e6;
+        color: #111113;
+        border-color: #e4e4e6;
+      }
+      .btn.primary:hover {
+        background: #fff;
+      }
+      .btn:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      .section-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin: 8px 0 14px;
+        color: #b5b5b9;
+        font-size: 12px;
+      }
+      .section-head strong {
+        color: #eee;
+        font-weight: 650;
+      }
+      .updated {
+        color: #818187;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+      .card {
+        width: 100%;
+        min-height: 150px;
+        padding: 17px 18px;
+        border: 1px solid #313137;
+        border-radius: 8px;
+        background: var(--surface);
+        text-align: left;
+        color: inherit;
+        display: flex;
+        flex-direction: column;
+        transition:
+          background 0.16s,
+          border-color 0.16s,
+          transform 0.16s;
+      }
+      .card:hover {
+        background: #1e1e22;
+        border-color: #77777d;
+        transform: translateY(-1px);
+      }
+      .card-head {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        min-width: 0;
+      }
+      .avatar {
+        width: 38px;
+        height: 38px;
+        flex: none;
+        border-radius: 50%;
+        background: #39393e;
+        object-fit: cover;
+        border: 1px solid #4b4b52;
+      }
+      .avatar-fallback {
+        display: grid;
+        place-items: center;
+        font-size: 16px;
+        font-weight: 700;
+        color: #eee;
+      }
+      .host {
+        min-width: 0;
+        flex: 1;
+        font-size: 12px;
+        font-weight: 650;
+        color: #e4e4e7;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .time {
+        font-size: 11px;
+        color: #8b8b90;
+        white-space: nowrap;
+      }
+      .description {
+        font-size: 15px;
+        font-weight: 600;
+        line-height: 1.42;
+        margin: 16px 0 15px;
+        color: #f3f3f4;
+        overflow: hidden;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        min-height: 42px;
+      }
+      .card-foot {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        flex-wrap: wrap;
+        margin-top: auto;
+      }
+      .pill {
+        border: 1px solid #3e3e43;
+        background: #222226;
+        color: #c4c4c9;
+        border-radius: 5px;
+        padding: 5px 7px;
+        font-size: 10px;
+        line-height: 1;
+      }
+      .slots {
+        color: #ededf0;
+        font-weight: 700;
+      }
+      .more {
+        margin-left: auto;
+        color: #a4a4aa;
+        font-size: 11px;
+      }
+      .empty {
+        border: 1px dashed #39393f;
+        background: #131315;
+        border-radius: 8px;
+        padding: 65px 24px;
+        text-align: center;
+        color: #a4a4aa;
+      }
+      .empty h2 {
+        font-size: 17px;
+        font-weight: 600;
+        color: #eee;
+        margin: 0 0 8px;
+      }
+      .empty p {
+        font-size: 13px;
+        line-height: 1.6;
+        margin: 0 auto 20px;
+        max-width: 440px;
+      }
+      .login-code {
+        font-size: 29px;
+        letter-spacing: 5px;
+        color: #fff;
+        font-weight: 700;
+        margin: 12px 0 20px;
+        user-select: all;
+      }
+      .error {
+        color: #f0a0a0;
+      }
+      .footbar {
+        height: 35px;
+        background: #101012;
+        border-top: 1px solid #242428;
+        flex: none;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 22px;
+        color: #85858c;
+        font-size: 11px;
+      }
+      .footbar span:first-child {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        max-width: 80%;
+      }
+      .backdrop {
+        position: fixed;
+        inset: 38px 0 0;
+        background: #000b;
+        display: flex;
+        justify-content: flex-end;
+        z-index: 5;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.18s;
+      }
+      .backdrop.show {
+        opacity: 1;
+        pointer-events: auto;
+      }
+      .drawer {
+        width: min(500px, 100%);
+        height: 100%;
+        background: #171719;
+        border-left: 1px solid #38383d;
+        box-shadow: -12px 0 30px #0006;
+        display: flex;
+        flex-direction: column;
+        transform: translateX(25px);
+        transition: transform 0.18s;
+      }
+      .backdrop.show .drawer {
+        transform: translateX(0);
+      }
+      .drawer-top {
+        height: 63px;
+        flex: none;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 24px;
+        border-bottom: 1px solid #333338;
+      }
+      .drawer-top strong {
+        font-size: 13px;
+        font-weight: 650;
+      }
+      .icon-btn {
+        width: 32px;
+        height: 32px;
+        border: 1px solid #44444a;
+        border-radius: 6px;
+        background: #242428;
+        color: #ddd;
+        font-size: 18px;
+      }
+      .icon-btn:hover {
+        background: #35353b;
+      }
+      .drawer-body {
+        overflow: auto;
+        padding: 26px;
+      }
+      .profile {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding-bottom: 23px;
+        border-bottom: 1px solid #35353a;
+      }
+      .profile .avatar {
+        width: 56px;
+        height: 56px;
+      }
+      .profile-name {
+        font-size: 16px;
+        font-weight: 650;
+      }
+      .profile-sub {
+        font-size: 12px;
+        color: #94949b;
+        margin-top: 4px;
+      }
+      .detail-label {
+        font-size: 10px;
+        letter-spacing: 1.4px;
+        text-transform: uppercase;
+        color: #85858b;
+        margin: 26px 0 9px;
+        font-weight: 700;
+      }
+      .detail-description {
+        font-size: 19px;
+        line-height: 1.45;
+        font-weight: 600;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+      .detail-meta {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-top: 22px;
+      }
+      .meta-box {
+        border: 1px solid #39393f;
+        background: #202023;
+        border-radius: 7px;
+        padding: 14px;
+      }
+      .meta-box small {
+        display: block;
+        font-size: 11px;
+        color: #929299;
+        margin-bottom: 7px;
+      }
+      .meta-box strong {
+        font-size: 14px;
+        font-weight: 650;
+      }
+      .tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+      }
+      .drawer-actions {
+        margin-top: auto;
+        padding: 18px 24px;
+        border-top: 1px solid #35353a;
+      }
+      .drawer-actions .btn {
+        width: 100%;
+      }
+      .note {
+        font-size: 11px;
+        line-height: 1.5;
+        color: #8e8e95;
+        text-align: center;
+        margin: 10px 0 0;
+      }
+      .result {
+        font-size: 12px;
+        line-height: 1.5;
+        margin: 0 0 12px;
+        color: #e2e2e5;
+      }
+      .result.error {
+        color: #ef9b9b;
+      }
+      @media (max-width: 780px) {
+        .container {
+          padding: 30px 20px 50px;
+        }
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        .header h1 {
+          font-size: 25px;
+        }
+        .toolbar {
+          flex-wrap: wrap;
+        }
+        .search {
+          flex-basis: 100%;
+        }
+        .header-side {
+          display: none;
+        }
+      }
+      .header-side {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        text-align: left;
+      }
+      .account-avatar {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        object-fit: cover;
+        background: #333;
+        border: 1px solid #555;
+        flex: none;
+      }
+      .account-meta {
+        min-width: 0;
+      }
+      .account-name {
+        display: block;
+        max-width: 150px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: 13px;
+      }
+      .settings-btn,
+      .back-btn {
+        width: 38px;
+        height: 38px;
+        flex: none;
+        display: grid;
+        place-items: center;
+        padding: 0;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        color: #bfc0c4;
+        transition:
+          background-color 0.16s ease,
+          color 0.16s ease,
+          transform 0.16s ease;
+      }
+      .settings-btn:hover,
+      .back-btn:hover {
+        background: #242428;
+        color: #f4f4f5;
+      }
+      .settings-btn svg,
+      .back-btn svg {
+        display: block;
+        width: 20px;
+        height: 20px;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .settings-btn:hover {
+        background: transparent;
+        color: #fff;
+      }
+      .settings-btn svg {
+        transform: translateZ(0);
+        backface-visibility: hidden;
+        will-change: transform;
+      }
+      .settings-btn:hover svg {
+        animation: cog-spin 1.8s linear infinite;
+      }
+      @keyframes cog-spin {
+        from {
+          transform: translateZ(0) rotate(0deg);
+        }
+        to {
+          transform: translateZ(0) rotate(360deg);
+        }
+      }
+      .back-btn svg {
+        width: 19px;
+        height: 19px;
+      }
+      .card.friend {
+        border-color: #477c59;
+        background: #142019;
+      }
+      .card.friend:hover {
+        border-color: #74b98b;
+        background: #1b2b21;
+      }
+      .friend-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        margin-left: 8px;
+        padding: 3px 6px;
+        border: 1px solid #57976c;
+        border-radius: 4px;
+        color: #b5e6c4;
+        background: #21382a;
+        font-size: 10px;
+        font-weight: 650;
+        white-space: nowrap;
+      }
+      .friend-badge svg {
+        width: 11px;
+        height: 11px;
+      }
+      .profile-name-row {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        flex-wrap: wrap;
+      }
+      .settings-overlay {
+        position: fixed;
+        inset: 38px 0 0;
+        background: #000b;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        z-index: 7;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.18s;
+      }
+      .settings-overlay.show {
+        opacity: 1;
+        pointer-events: auto;
+      }
+      .settings-panel {
+        width: min(520px, 100%);
+        background: #1a1a1d;
+        border: 1px solid #424248;
+        border-radius: 11px;
+        box-shadow: 0 22px 60px #0008;
+        transform: translateY(12px);
+        transition: transform 0.18s;
+      }
+      .settings-overlay.show .settings-panel {
+        transform: translateY(0);
+      }
+      .settings-top {
+        height: 64px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 22px;
+        border-bottom: 1px solid #37373d;
+      }
+      .settings-top strong {
+        font-size: 15px;
+      }
+      .settings-body {
+        padding: 23px;
+      }
+      .settings-body label {
+        display: block;
+        font-size: 13px;
+        font-weight: 650;
+        margin-bottom: 9px;
+      }
+      .settings-body textarea {
+        width: 100%;
+        height: 124px;
+        resize: vertical;
+        border: 1px solid #47474e;
+        border-radius: 7px;
+        background: #111113;
+        color: #f1f1f2;
+        padding: 12px;
+        font:
+          13px/1.5 Segoe UI,
+          Arial,
+          sans-serif;
+        outline: none;
+      }
+      .settings-body textarea:focus {
+        border-color: #c3c3c8;
+      }
+      .settings-help {
+        font-size: 12px;
+        line-height: 1.55;
+        color: #a5a5ab;
+        margin: 11px 0 0;
+      }
+      .settings-bottom {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        padding: 16px 23px;
+        border-top: 1px solid #37373d;
+      }
+      .settings-result {
+        font-size: 12px;
+        color: #ceced2;
+      }
+      .settings-result.error {
+        color: #efa0a0;
+      }
+      .settings-actions {
+        display: flex;
+        gap: 8px;
+      }
+      .detail-friend {
+        margin-left: 0;
+      }
+      @media (max-width: 780px) {
+        .header-side {
+          display: flex;
+        }
+        .account-meta {
+          display: none;
+        }
+        .header {
+          align-items: center;
+        }
+        .account-avatar {
+          width: 34px;
+          height: 34px;
+        }
+      }
 
-/* Full settings view */
-.view-host{flex:1;min-height:0;position:relative;overflow:hidden}.view{position:absolute;inset:0;overflow:auto;scrollbar-color:#45454a #101012;scrollbar-width:thin;transition:opacity .22s ease,transform .22s ease;opacity:0;pointer-events:none;transform:translateX(22px)}.view.active{opacity:1;pointer-events:auto;transform:translateX(0)}.view.posts-away{transform:translateX(-22px)}
-.card.excluded{border-color:#82494d;background:#251719}.card.excluded:hover{border-color:#c36b73;background:#301c1f}.excluded-badge{display:inline-flex;align-items:center;gap:4px;margin-left:8px;padding:3px 6px;border:1px solid #a65a60;border-radius:4px;color:#f0b8bc;font-size:10px;font-weight:650;white-space:nowrap}.detail-excluded{color:#f0b8bc;font-size:11px;margin-top:8px}
-.settings-container{max-width:900px;margin:0 auto;padding:39px 32px 70px}.settings-header{display:flex;align-items:center;gap:20px;padding-bottom:27px;border-bottom:1px solid var(--border)}.settings-header h1{font-size:30px;letter-spacing:-.8px;margin:0}.settings-section{padding:28px 0;border-bottom:1px solid var(--border)}.settings-section h2{font-size:16px;margin:0 0 7px;font-weight:650}.settings-section p{font-size:12px;line-height:1.5;color:#a5a5ab;margin:0 0 17px}.settings-section textarea{width:100%;height:108px;resize:vertical;border:1px solid #47474e;border-radius:7px;background:#151518;color:#f1f1f2;padding:12px;font:13px/1.5 Segoe UI,Arial,sans-serif;outline:none}.settings-section textarea:focus,.player-search:focus{border-color:#c3c3c8}.save-line{display:flex;justify-content:flex-end;align-items:center;gap:14px;margin-top:10px}.player-search{width:100%;height:44px;border:1px solid #47474e;border-radius:7px;background:#151518;color:#f1f1f2;padding:0 14px;outline:none;font-size:13px}.search-results,.excluded-list{display:grid;gap:8px;margin-top:11px}.player-row{width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:9px 12px;border:1px solid #35353b;border-radius:7px;background:#19191c;color:#f1f1f2}.player-row:hover{background:#252529;border-color:#787880}.player-row .avatar{width:34px;height:34px}.player-row-name{flex:1;font-size:13px;font-weight:600}.player-row-action{font-size:11px;color:#aaaab0}.player-row.excluded-player{border-color:#664247;background:#21181a}.player-row.excluded-player .player-row-action{color:#e6a5a9}.list-empty{color:#8d8d94;font-size:12px;padding:15px 0}
-@media(max-width:780px){.settings-container{padding:30px 20px 50px}}
-.confirmed-list{display:grid;gap:8px;margin-top:10px}.confirmed-player{display:flex;align-items:center;gap:10px;padding:9px 10px;border:1px solid #38383e;border-radius:7px;background:#202023}.confirmed-player .avatar{width:32px;height:32px}.confirmed-player.friend{border-color:#477c59;background:#18251c}.confirmed-player.excluded{border-color:#82494d;background:#28191b}.confirmed-name{font-size:12px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.confirmed-empty{font-size:12px;color:#929299;padding:10px 0}.confirmed-player .friend-badge,.confirmed-player .excluded-badge{margin-left:auto}
-.avatar-fallback{position:relative;overflow:hidden}.avatar-fallback img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover}
-.notify-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:20px}.notify-heading p{margin-bottom:17px}.notify-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.setting-field{display:flex;flex-direction:column;gap:8px;min-width:0}.setting-field>span{font-size:12px;font-weight:600;color:#d7d7db}.setting-field select,.setting-field textarea{width:100%;border:1px solid #47474e;border-radius:7px;background:#151518;color:#f1f1f2;font:13px Segoe UI,Arial,sans-serif;outline:none}.setting-field select{height:42px;padding:0 10px}.setting-field textarea{height:72px;padding:11px;resize:vertical}.setting-field select:focus,.setting-field textarea:focus{border-color:#bcbcc2}.keyword-field{margin-top:17px}.keyword-field small{font-size:11px;line-height:1.5;color:#94949b}.switch{display:flex;align-items:center;gap:9px;cursor:pointer;flex:none;margin-top:2px}.switch input{position:absolute;opacity:0}.switch-track{width:38px;height:22px;border-radius:12px;background:#44444a;position:relative;transition:background .18s}.switch-track:after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#eee;transition:transform .18s}.switch input:checked+.switch-track{background:#668273}.switch input:checked+.switch-track:after{transform:translateX(16px)}.switch input:focus-visible+.switch-track{outline:2px solid white;outline-offset:2px}.switch-text{font-size:12px;font-weight:600;color:#d7d7db}.keyword-field[hidden]{display:none}@media(max-width:780px){.notify-grid{grid-template-columns:1fr}}
-.card[hidden],.empty[hidden]{display:none}
+      .view-host {
+        flex: 1;
+        min-height: 0;
+        position: relative;
+        overflow: hidden;
+      }
+      .view {
+        position: absolute;
+        inset: 0;
+        overflow: auto;
+        scrollbar-color: #45454a #101012;
+        scrollbar-width: thin;
+        transition:
+          opacity 0.22s ease,
+          transform 0.22s ease;
+        opacity: 0;
+        pointer-events: none;
+        transform: translateX(22px);
+      }
+      .view.active {
+        opacity: 1;
+        pointer-events: auto;
+        transform: translateX(0);
+      }
+      .view.posts-away {
+        transform: translateX(-22px);
+      }
+      .card.excluded {
+        border-color: #82494d;
+        background: #251719;
+      }
+      .card.excluded:hover {
+        border-color: #c36b73;
+        background: #301c1f;
+      }
+      .excluded-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        margin-left: 8px;
+        padding: 3px 6px;
+        border: 1px solid #a65a60;
+        border-radius: 4px;
+        color: #f0b8bc;
+        font-size: 10px;
+        font-weight: 650;
+        white-space: nowrap;
+      }
+      .detail-excluded {
+        color: #f0b8bc;
+        font-size: 11px;
+        margin-top: 8px;
+      }
+      .settings-container {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 39px 32px 70px;
+      }
+      .settings-header {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        padding-bottom: 27px;
+        border-bottom: 1px solid var(--border);
+      }
+      .settings-header h1 {
+        font-size: 30px;
+        letter-spacing: -0.8px;
+        margin: 0;
+      }
+      .settings-section {
+        padding: 28px 0;
+        border-bottom: 1px solid var(--border);
+      }
+      .settings-section h2 {
+        font-size: 16px;
+        margin: 0 0 7px;
+        font-weight: 650;
+      }
+      .settings-section p {
+        font-size: 12px;
+        line-height: 1.5;
+        color: #a5a5ab;
+        margin: 0 0 17px;
+      }
+      .settings-section textarea {
+        width: 100%;
+        height: 108px;
+        resize: vertical;
+        border: 1px solid #47474e;
+        border-radius: 7px;
+        background: #151518;
+        color: #f1f1f2;
+        padding: 12px;
+        font:
+          13px/1.5 Segoe UI,
+          Arial,
+          sans-serif;
+        outline: none;
+      }
+      .settings-section textarea:focus,
+      .player-search:focus {
+        border-color: #c3c3c8;
+      }
+      .save-line {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 14px;
+        margin-top: 10px;
+      }
+      .player-search {
+        width: 100%;
+        height: 44px;
+        border: 1px solid #47474e;
+        border-radius: 7px;
+        background: #151518;
+        color: #f1f1f2;
+        padding: 0 14px;
+        outline: none;
+        font-size: 13px;
+      }
+      .search-results,
+      .excluded-list {
+        display: grid;
+        gap: 8px;
+        margin-top: 11px;
+      }
+      .player-row {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        text-align: left;
+        padding: 9px 12px;
+        border: 1px solid #35353b;
+        border-radius: 7px;
+        background: #19191c;
+        color: #f1f1f2;
+      }
+      .player-row:hover {
+        background: #252529;
+        border-color: #787880;
+      }
+      .player-row .avatar {
+        width: 34px;
+        height: 34px;
+      }
+      .player-row-name {
+        flex: 1;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .player-row-action {
+        font-size: 11px;
+        color: #aaaab0;
+      }
+      .player-row.excluded-player {
+        border-color: #664247;
+        background: #21181a;
+      }
+      .player-row.excluded-player .player-row-action {
+        color: #e6a5a9;
+      }
+      .list-empty {
+        color: #8d8d94;
+        font-size: 12px;
+        padding: 15px 0;
+      }
+      @media (max-width: 780px) {
+        .settings-container {
+          padding: 30px 20px 50px;
+        }
+      }
+      .confirmed-list {
+        display: grid;
+        gap: 8px;
+        margin-top: 10px;
+      }
+      .confirmed-player {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 9px 10px;
+        border: 1px solid #38383e;
+        border-radius: 7px;
+        background: #202023;
+      }
+      .confirmed-player .avatar {
+        width: 32px;
+        height: 32px;
+      }
+      .confirmed-player.friend {
+        border-color: #477c59;
+        background: #18251c;
+      }
+      .confirmed-player.excluded {
+        border-color: #82494d;
+        background: #28191b;
+      }
+      .confirmed-name {
+        font-size: 12px;
+        font-weight: 600;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .confirmed-empty {
+        font-size: 12px;
+        color: #929299;
+        padding: 10px 0;
+      }
+      .confirmed-player .friend-badge,
+      .confirmed-player .excluded-badge {
+        margin-left: auto;
+      }
+      .avatar-fallback {
+        position: relative;
+        overflow: hidden;
+      }
+      .avatar-fallback img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        object-fit: cover;
+      }
+      .notify-heading {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 20px;
+      }
+      .notify-heading p {
+        margin-bottom: 17px;
+      }
+      .notify-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+      }
+      .setting-field {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        min-width: 0;
+      }
+      .setting-field > span {
+        font-size: 12px;
+        font-weight: 600;
+        color: #d7d7db;
+      }
+      .setting-field select,
+      .setting-field textarea {
+        width: 100%;
+        border: 1px solid #47474e;
+        border-radius: 7px;
+        background: #151518;
+        color: #f1f1f2;
+        font:
+          13px Segoe UI,
+          Arial,
+          sans-serif;
+        outline: none;
+      }
+      .setting-field select {
+        height: 42px;
+        padding: 0 10px;
+      }
+      .setting-field textarea {
+        height: 72px;
+        padding: 11px;
+        resize: vertical;
+      }
+      .setting-field select:focus,
+      .setting-field textarea:focus {
+        border-color: #bcbcc2;
+      }
+      .keyword-field {
+        margin-top: 17px;
+      }
+      .keyword-field small {
+        font-size: 11px;
+        line-height: 1.5;
+        color: #94949b;
+      }
+      .switch {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        cursor: pointer;
+        flex: none;
+        margin-top: 2px;
+      }
+      .switch input {
+        position: absolute;
+        opacity: 0;
+      }
+      .switch-track {
+        width: 38px;
+        height: 22px;
+        border-radius: 12px;
+        background: #44444a;
+        position: relative;
+        transition: background 0.18s;
+      }
+      .switch-track:after {
+        content: "";
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: #eee;
+        transition: transform 0.18s;
+      }
+      .switch input:checked + .switch-track {
+        background: #668273;
+      }
+      .switch input:checked + .switch-track:after {
+        transform: translateX(16px);
+      }
+      .switch input:focus-visible + .switch-track {
+        outline: 2px solid white;
+        outline-offset: 2px;
+      }
+      .switch-text {
+        font-size: 12px;
+        font-weight: 600;
+        color: #d7d7db;
+      }
+      .keyword-field[hidden] {
+        display: none;
+      }
+      @media (max-width: 780px) {
+        .notify-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      .card[hidden],
+      .empty[hidden] {
+        display: none;
+      }
 
-/* Motion stays off existing cards during each refresh. */
-.backdrop{transition:opacity .30s ease}.drawer{transform:translateX(100%);transition:transform .36s cubic-bezier(.22,1,.36,1)}.view{transition:opacity .32s ease,transform .32s cubic-bezier(.22,1,.36,1)}
-.btn,.settings-btn,.icon-btn{transition:background-color .16s ease,border-color .16s ease,color .16s ease,transform .16s ease}.btn:active:not(:disabled),.settings-btn:active,.icon-btn:active{transform:scale(.98)}
-.card.entering{animation:post-appear .32s cubic-bezier(.22,1,.36,1) both}@keyframes post-appear{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
-html.no-motion *,html.no-motion *::before,html.no-motion *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+      .backdrop {
+        transition: opacity 0.3s ease;
+      }
+      .drawer {
+        transform: translateX(100%);
+        transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .view {
+        transition:
+          opacity 0.32s ease,
+          transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .btn,
+      .settings-btn,
+      .icon-btn {
+        transition:
+          background-color 0.16s ease,
+          border-color 0.16s ease,
+          color 0.16s ease,
+          transform 0.16s ease;
+      }
+      .btn:active:not(:disabled),
+      .settings-btn:active,
+      .icon-btn:active {
+        transform: scale(0.98);
+      }
+      .card.entering {
+        animation: post-appear 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      @keyframes post-appear {
+        from {
+          opacity: 0;
+          transform: translateY(8px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      html.no-motion *,
+      html.no-motion *::before,
+      html.no-motion *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
 
-.roster-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:27px 0 9px}.roster-heading .detail-label{margin:0}.roster-summary{font-size:11px;color:#919197}.roster-list{border-top:1px solid #38383d}.roster-slot{min-height:64px;display:flex;align-items:center;border-bottom:1px solid #38383d}.roster-slot .avatar{width:34px;height:34px;flex:none}.slot-main{min-width:0;display:flex;align-items:center;gap:11px;flex:1}.slot-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:650}.roster-slot.open .slot-name{color:#909098;font-weight:500}.slot-placeholder{width:34px;height:34px;flex:none;border:1px dashed #505057;border-radius:50%;position:relative}.slot-placeholder::before,.slot-placeholder::after{content:"";position:absolute;left:50%;top:50%;background:#85858b;transform:translate(-50%,-50%)}.slot-placeholder::before{width:9px;height:1px}.slot-placeholder::after{width:1px;height:9px}.slot-badge{flex:none;margin-left:auto}.roster-slot.filled-new{animation:slot-fill .3s cubic-bezier(.22,1,.36,1) both}@keyframes slot-fill{from{opacity:.35;transform:translateX(8px)}to{opacity:1;transform:translateX(0)}}.scheduled-line{color:#a0a0a6;font-size:12px;margin-top:13px}
-.roster-meta{display:flex;flex-direction:column;align-items:flex-end;gap:3px}.raid-count{font-size:11px;color:#a6a6ad;white-space:nowrap;font-weight:500}.raid-count[data-status="ok"]{color:#d4d4d8}.profile-name-row .raid-count{margin-left:5px}.roster-slot .raid-count{margin-left:auto;padding-left:10px;flex:none}.raid-total{font-size:11px;color:#b8b8bd}.raid-key-input{width:100%;height:44px;border:1px solid #47474e;border-radius:7px;background:#151518;color:#f1f1f2;padding:0 14px;outline:none;font-size:13px}.raid-key-input:focus{border-color:#c3c3c8}
+      .roster-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin: 27px 0 9px;
+      }
+      .roster-heading .detail-label {
+        margin: 0;
+      }
+      .roster-summary {
+        font-size: 11px;
+        color: #919197;
+      }
+      .roster-list {
+        border-top: 1px solid #38383d;
+      }
+      .roster-slot {
+        min-height: 64px;
+        display: flex;
+        align-items: center;
+        border-bottom: 1px solid #38383d;
+      }
+      .roster-slot .avatar {
+        width: 34px;
+        height: 34px;
+        flex: none;
+      }
+      .slot-main {
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        flex: 1;
+      }
+      .slot-name {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: 12px;
+        font-weight: 650;
+      }
+      .roster-slot.open .slot-name {
+        color: #909098;
+        font-weight: 500;
+      }
+      .slot-placeholder {
+        width: 34px;
+        height: 34px;
+        flex: none;
+        border: 1px dashed #505057;
+        border-radius: 50%;
+        position: relative;
+      }
+      .slot-placeholder::before,
+      .slot-placeholder::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        background: #85858b;
+        transform: translate(-50%, -50%);
+      }
+      .slot-placeholder::before {
+        width: 9px;
+        height: 1px;
+      }
+      .slot-placeholder::after {
+        width: 1px;
+        height: 9px;
+      }
+      .slot-badge {
+        flex: none;
+        margin-left: auto;
+      }
+      .roster-slot.filled-new {
+        animation: slot-fill 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      @keyframes slot-fill {
+        from {
+          opacity: 0.35;
+          transform: translateX(8px);
+        }
+        to {
+          opacity: 1;
+          transform: translateX(0);
+        }
+      }
+      .scheduled-line {
+        color: #a0a0a6;
+        font-size: 12px;
+        margin-top: 13px;
+      }
+      .roster-meta {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 3px;
+      }
+      .raid-count {
+        font-size: 11px;
+        color: #a6a6ad;
+        white-space: nowrap;
+        font-weight: 500;
+      }
+      .raid-count[data-status="ok"] {
+        color: #d4d4d8;
+      }
+      .profile-name-row .raid-count {
+        margin-left: 5px;
+      }
+      .roster-slot .raid-count {
+        margin-left: auto;
+        padding-left: 10px;
+        flex: none;
+      }
+      .raid-total {
+        font-size: 11px;
+        color: #b8b8bd;
+      }
+      .raid-key-input {
+        width: 100%;
+        height: 44px;
+        border: 1px solid #47474e;
+        border-radius: 7px;
+        background: #151518;
+        color: #f1f1f2;
+        padding: 0 14px;
+        outline: none;
+        font-size: 13px;
+      }
+      .raid-key-input:focus {
+        border-color: #c3c3c8;
+      }
 
-.season-status{display:block;color:#aaaab0;font-size:11px;margin-top:-7px;margin-bottom:16px}.season-picker{max-width:330px;margin:2px 0 12px}
-.season-fx{position:fixed;inset:0;z-index:8;overflow:hidden;pointer-events:none}.season-fx:empty{display:none}
-.season-fx span{position:absolute;left:var(--x);top:-18px;width:var(--size);height:var(--size);opacity:.55;will-change:transform;animation:season-fall var(--duration) linear var(--delay) infinite}
-@keyframes season-fall{from{transform:translate3d(0,-20px,0) rotate(0deg)}to{transform:translate3d(var(--drift),calc(100vh + 40px),0) rotate(240deg)}}
-@keyframes season-rise{from{transform:translate3d(0,calc(100vh + 25px),0)}to{transform:translate3d(var(--drift),-35px,0)}}
-html[data-season="christmas"]{--season-accent:#d6aaaa}html[data-season="halloween"]{--season-accent:#d8a36e}html[data-season="spring"]{--season-accent:#d9a7ba}html[data-season="summer"]{--season-accent:#d8bf89}html[data-season="autumn"]{--season-accent:#ca9876}html[data-season="winter"]{--season-accent:#9eb9cd}
-html[data-season]:not([data-season=""]) .eyebrow{color:var(--season-accent)}
-html[data-season="christmas"] .season-fx span,html[data-season="winter"] .season-fx span{border-radius:50%;background:#f1f4f8;box-shadow:0 0 5px #f1f4f855}
-html[data-season="halloween"] .season-fx span{border-radius:50%;background:#ef9950;box-shadow:0 0 8px #ef995088;animation-name:season-rise}
-html[data-season="spring"] .season-fx span{border-radius:75% 15% 75% 15%;background:#e6aebf}
-html[data-season="summer"] .season-fx span{border-radius:50%;background:#e5c478;box-shadow:0 0 9px #e5c47888;animation-name:season-rise}
-html[data-season="autumn"] .season-fx span{border-radius:70% 10% 70% 10%;background:#c88a5c}
-html.no-motion .season-fx{display:none}
+      .season-status {
+        display: block;
+        color: #aaaab0;
+        font-size: 11px;
+        margin-top: -7px;
+        margin-bottom: 16px;
+      }
+      .season-picker {
+        max-width: 330px;
+        margin: 2px 0 12px;
+      }
+      .season-fx {
+        position: fixed;
+        inset: 0;
+        z-index: 8;
+        overflow: hidden;
+        pointer-events: none;
+      }
+      .season-fx:empty {
+        display: none;
+      }
+      .season-fx span {
+        position: absolute;
+        left: var(--x);
+        top: -18px;
+        width: var(--size);
+        height: var(--size);
+        opacity: 0.55;
+        will-change: transform;
+        animation: season-fall var(--duration) linear var(--delay) infinite;
+      }
+      @keyframes season-fall {
+        from {
+          transform: translate3d(0, -20px, 0) rotate(0deg);
+        }
+        to {
+          transform: translate3d(var(--drift), calc(100vh + 40px), 0)
+            rotate(240deg);
+        }
+      }
+      @keyframes season-rise {
+        from {
+          transform: translate3d(0, calc(100vh + 25px), 0);
+        }
+        to {
+          transform: translate3d(var(--drift), -35px, 0);
+        }
+      }
+      html[data-season="christmas"] {
+        --season-accent: #d6aaaa;
+      }
+      html[data-season="halloween"] {
+        --season-accent: #d8a36e;
+      }
+      html[data-season="spring"] {
+        --season-accent: #d9a7ba;
+      }
+      html[data-season="summer"] {
+        --season-accent: #d8bf89;
+      }
+      html[data-season="autumn"] {
+        --season-accent: #ca9876;
+      }
+      html[data-season="winter"] {
+        --season-accent: #9eb9cd;
+      }
+      html[data-season]:not([data-season=""]) .eyebrow {
+        color: var(--season-accent);
+      }
+      html[data-season="christmas"] .season-fx span,
+      html[data-season="winter"] .season-fx span {
+        border-radius: 50%;
+        background: #f1f4f8;
+        box-shadow: 0 0 5px #f1f4f855;
+      }
+      html[data-season="halloween"] .season-fx span {
+        border-radius: 50%;
+        background: #ef9950;
+        box-shadow: 0 0 8px #ef995088;
+        animation-name: season-rise;
+      }
+      html[data-season="spring"] .season-fx span {
+        border-radius: 75% 15% 75% 15%;
+        background: #e6aebf;
+      }
+      html[data-season="summer"] .season-fx span {
+        border-radius: 50%;
+        background: #e5c478;
+        box-shadow: 0 0 9px #e5c47888;
+        animation-name: season-rise;
+      }
+      html[data-season="autumn"] .season-fx span {
+        border-radius: 70% 10% 70% 10%;
+        background: #c88a5c;
+      }
+      html.no-motion .season-fx {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <div class="titlebar">
+        <div class="drag pywebview-drag-region"></div>
+        <div class="window-controls">
+          <button title="Minimize" onclick="api('minimize')">−</button
+          ><button id="max" title="Maximize" onclick="toggleMax()">□</button
+          ><button title="Close" class="close" onclick="closeApp()">×</button>
+        </div>
+      </div>
+      <div class="view-host">
+        <div id="posts-view" class="view active">
+          <div class="container">
+            <header class="header">
+              <div>
+                <div class="eyebrow">Destiny 1 / Xbox One</div>
+                <h1>Looking for Group</h1>
+              </div>
+              <div class="header-side">
+                <div id="account-avatar"></div>
+                <div class="account-meta">
+                  <span style="color: #8f8f96; font-size: 11px"
+                    >Signed in as</span
+                  ><span id="account" class="account-name">—</span>
+                </div>
+                <button
+                  class="settings-btn"
+                  title="Settings"
+                  aria-label="Settings"
+                  onclick="openSettings()"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                    fill-rule="evenodd"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M8.92 4.56 L9.92 4.22 L10.21 1.86 L13.79 1.86 L14.08 4.22 L15.08 4.56 L16.03 5.03 L17.91 3.56 L20.44 6.09 L18.97 7.97 L19.44 8.92 L19.78 9.92 L22.14 10.21 L22.14 13.79 L19.78 14.08 L19.44 15.08 L18.97 16.02 L20.44 17.91 L17.91 20.44 L16.03 18.97 L15.08 19.44 L14.08 19.78 L13.79 22.14 L10.21 22.14 L9.92 19.78 L8.92 19.44 L7.98 18.97 L6.09 20.44 L3.56 17.91 L5.03 16.02 L4.56 15.08 L4.22 14.08 L1.86 13.79 L1.86 10.21 L4.22 9.92 L4.56 8.92 L5.03 7.98 L3.56 6.09 L6.09 3.56 L7.97 5.03 Z M16.35 12 A4.35 4.35 0 1 0 7.65 12 A4.35 4.35 0 1 0 16.35 12 Z"
+                    />
+                  </svg>
+                </button>
+              </div>
+            </header>
+            <div class="toolbar">
+              <label class="search"
+                ><svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <circle cx="10.8" cy="10.8" r="6.5" />
+                  <path d="m16 16 5 5" /></svg
+                ><input
+                  id="search"
+                  placeholder="Search posts or tags"
+                  oninput="renderPosts()" /></label
+              ><button class="btn" id="refresh" onclick="api('refresh')">
+                Refresh</button
+              ><button class="btn" id="account-btn" onclick="accountAction()">
+                Sign in
+              </button>
+            </div>
+            <div class="section-head">
+              <strong>Posts <span id="count">—</span></strong
+              ><span id="updated" class="updated">Checks every 30 seconds</span>
+            </div>
+            <div id="posts"></div>
+          </div>
+        </div>
+        <div id="settings-view" class="view">
+          <div class="settings-container">
+            <header class="settings-header">
+              <button
+                class="back-btn"
+                title="Back to posts"
+                aria-label="Back to posts"
+                onclick="closeSettings()"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                  aria-hidden="true"
+                >
+                  <path d="M19 12H5M11 6l-6 6 6 6" />
+                </svg>
+              </button>
+              <div>
+                <div class="eyebrow">Destiny 1 / Xbox One</div>
+                <h1>Settings</h1>
+              </div>
+            </header>
+            <section class="settings-section">
+              <h2>Interested message</h2>
+              <p>
+                Sent as an Xbox message to the host after you select “I’m
+                interested.” Leave it empty to send only the interest request.
+              </p>
+              <textarea
+                id="interest-message"
+                maxlength="1000"
+                placeholder="Optional message to the host"
+              ></textarea>
+              <div class="save-line">
+                <span id="settings-result" class="settings-result"></span
+                ><button class="btn primary" onclick="saveSettings()">
+                  Save message
+                </button>
+              </div>
+            </section>
+            <section class="settings-section">
+              <div class="notify-heading">
+                <div>
+                  <h2>Animations</h2>
+                  <p>Use smooth transitions and window fades in this app.</p>
+                </div>
+                <label class="switch"
+                  ><input
+                    id="animations-enabled"
+                    type="checkbox"
+                    onchange="saveAnimations()"
+                  /><span class="switch-track"></span
+                  ><span class="switch-text">On</span></label
+                >
+              </div>
+              <span id="animation-result" class="settings-result"></span>
+            </section>
+            <section class="settings-section">
+              <div class="notify-heading">
+                <div>
+                  <h2>Seasonal themes</h2>
+                  <p>
+                    Automatically changes with your PC’s date. December brings
+                    snow; October brings Halloween embers, with effects for the
+                    other seasons.
+                  </p>
+                  <span id="current-season" class="season-status"></span>
+                </div>
+                <label class="switch"
+                  ><input
+                    id="seasonal-themes-enabled"
+                    type="checkbox"
+                    onchange="saveSeasonalThemes()"
+                  /><span class="switch-track"></span
+                  ><span class="switch-text">On</span></label
+                >
+              </div>
+              <label class="setting-field season-picker"
+                ><span>Theme</span
+                ><select
+                  id="seasonal-theme-mode"
+                  onchange="saveSeasonalThemeMode()"
+                >
+                  <option value="auto">Automatic · based on date</option>
+                  <option value="christmas">Christmas · snow</option>
+                  <option value="halloween">Halloween · embers</option>
+                  <option value="winter">Winter · frost</option>
+                  <option value="spring">Spring · petals</option>
+                  <option value="summer">Summer · warm lights</option>
+                  <option value="autumn">Autumn · leaves</option>
+                </select></label
+              ><span id="season-result" class="settings-result"></span>
+            </section>
+            <section class="settings-section">
+              <div class="notify-heading">
+                <div>
+                  <h2>Notifications</h2>
+                  <p>
+                    New posts can appear in a corner of the monitor you choose.
+                    The app must stay open.
+                  </p>
+                </div>
+                <label class="switch"
+                  ><input id="notify-enabled" type="checkbox" /><span
+                    class="switch-track"
+                  ></span
+                  ><span class="switch-text">On</span></label
+                >
+              </div>
+              <div class="notify-grid">
+                <label class="setting-field"
+                  ><span>Notify me about</span
+                  ><select
+                    id="notify-mode"
+                    onchange="toggleNotificationFields()"
+                  >
+                    <option value="all">All new posts</option>
+                    <option value="keywords">Description keywords</option>
+                  </select></label
+                ><label class="setting-field"
+                  ><span>Monitor</span
+                  ><select id="notify-monitor">
+                    <option value="primary">Primary monitor</option>
+                  </select></label
+                ><label class="setting-field"
+                  ><span>Corner</span
+                  ><select id="notify-corner">
+                    <option value="top_left">Top left</option>
+                    <option value="top_right">Top right</option>
+                    <option value="bottom_left">Bottom left</option>
+                    <option value="bottom_right">Bottom right</option>
+                  </select></label
+                >
+              </div>
+              <label
+                id="notify-keywords-field"
+                class="setting-field keyword-field"
+                ><span>Keywords in post description</span
+                ><textarea
+                  id="notify-keywords"
+                  placeholder="370, 380"
+                ></textarea
+                ><small
+                  >Separate keywords with commas or new lines. A post matches if
+                  its description contains any keyword.</small
+                ></label
+              >
+              <div class="save-line">
+                <span id="notification-result" class="settings-result"></span
+                ><button class="btn" onclick="saveNotificationSettings(true)">
+                  Save & test</button
+                ><button
+                  class="btn primary"
+                  onclick="saveNotificationSettings()"
+                >
+                  Save notifications
+                </button>
+              </div>
+            </section>
+            <section class="settings-section">
+              <h2>Players to avoid</h2>
+              <p>
+                Their posts stay visible and are marked red. Search a gamertag,
+                then select the matching profile.
+              </p>
+              <input
+                id="player-search"
+                class="player-search"
+                placeholder="Search Xbox gamertag"
+                autocomplete="off"
+                oninput="queuePlayerSearch()"
+              />
+              <div id="search-results" class="search-results"></div>
+              <div style="height: 25px"></div>
+              <h2>On your list <span id="excluded-count">0</span></h2>
+              <div id="excluded-list" class="excluded-list"></div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="season-fx" class="season-fx" aria-hidden="true"></div>
+    <div
+      id="backdrop"
+      class="backdrop"
+      onclick="if (event.target === this) closeDetail();"
+    >
+      <div class="drawer">
+        <div class="drawer-top">
+          <strong>Group post</strong
+          ><button
+            class="icon-btn"
+            title="Close details"
+            onclick="closeDetail()"
+          >
+            ×
+          </button>
+        </div>
+        <div id="detail-body" class="drawer-body"></div>
+        <div id="detail-actions" class="drawer-actions"></div>
+      </div>
+    </div>
+    <script>
+      let rosterPendingFor = null,
+        raidStats = new Map(),
+        raidPending = new Set();
+      let state = {
+          revision: -1,
+          phase: "starting",
+          posts: [],
+          excluded_players: [],
+          message: "Starting…",
+        },
+        selected = null,
+        detail = null,
+        detailError = "",
+        interestResult = null,
+        interestBusy = false,
+        ready = false,
+        maximized = false,
+        searchTimer = null,
+        searchSeq = 0,
+        knownPostIds = new Set(),
+        hasSeenInitialPosts = false;
+      const $ = (id) => document.getElementById(id);
+      const esc = (s) =>
+        String(s ?? "").replace(
+          /[&<>"']/g,
+          (c) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[c],
+        );
+      async function api(method, ...args) {
+        if (!ready) return;
+        try {
+          return await window.pywebview.api[method](...args);
+        } catch (e) {
+          console.error(e);
+          throw e;
+        }
+      }
+      async function toggleMax() {
+        await api(maximized ? "restore" : "maximize");
+        maximized = !maximized;
+        document.documentElement.classList.toggle("maximized", maximized);
+        $("max").textContent = maximized ? "❐" : "□";
+      }
+      function accountAction() {
+        if (state.phase === "login") {
+          window.open(state.login_url || "https://www.microsoft.com/link");
+          return;
+        }
+        if (state.account) {
+          api("sign_out");
+        } else api("begin_login");
+      }
+      function avatar(p, cls = "avatar") {
+        let url = p.host_picture || "";
+        return url
+          ? `<span class="${cls} avatar-fallback">?<img src="${esc(url)}" alt="" onerror="this.remove()"></span>`
+          : `<span class="${cls} avatar-fallback">?</span>`;
+      }
+      function timeAgo(value) {
+        let t = Date.parse(value);
+        if (!Number.isFinite(t)) return "Unknown";
+        let minutes = Math.max(0, Math.floor((Date.now() - t) / 60000));
+        if (minutes < 1) return "Just now";
+        let days = Math.floor(minutes / 1440);
+        let hours = Math.floor((minutes % 1440) / 60);
+        let mins = minutes % 60;
+        let parts = [];
+        if (days) parts.push(`${days}d`);
+        if (hours) parts.push(`${hours}h`);
+        if (mins) parts.push(`${mins}m`);
+        return `${parts.join(" ")} ago`;
+      }
+      function updateRelativeTimes() {
+        document.querySelectorAll("[data-posted]").forEach((el) => {
+          el.textContent = timeAgo(el.dataset.posted);
+        });
+        $("refresh").disabled =
+          state.refreshing ||
+          ["connecting", "login"].includes(state.phase) ||
+          Date.now() < (state.retry_until || 0);
+      }
+      function friendBadge(cls = "") {
+        return `<span class="friend-badge ${cls}" title="On your Xbox friends list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3"/><path d="M3 19c0-3 2.5-5 6-5s6 2 6 5"/><path d="m17 13 2 2 3-4"/></svg>Friend</span>`;
+      }
+      function openSettings() {
+        $("settings-result").textContent = "";
+        $("interest-message").value = state.interest_message ?? "";
+        $("animations-enabled").checked = state.animations_enabled !== false;
+        $("seasonal-themes-enabled").checked =
+          state.seasonal_themes_enabled !== false;
+        $("seasonal-theme-mode").value = state.seasonal_theme_mode || "auto";
+        updateSeason();
+        $("raid-key-status").textContent = state.raid_key_configured
+          ? "API key saved"
+          : "API key needed to load raid clears";
+        $("posts-view").classList.remove("active");
+        $("posts-view").classList.add("posts-away");
+        $("settings-view").classList.add("active");
+        renderExcluded();
+        renderNotificationSettings();
+      }
+      async function saveRaidKey(clear = false) {
+        let key = clear ? "" : $("raid-key").value.trim();
+        if (!clear && !key) return;
+        let result;
+        try {
+          result = await api("save_raid_api_key", key);
+        } catch (e) {
+          result = { ok: false, message: String(e) };
+        }
+        $("raid-key-status").textContent = result?.message || "";
+        $("raid-key-status").classList.toggle("error", !result?.ok);
+        if (result?.ok) {
+          $("raid-key").value = "";
+          raidStats.clear();
+          raidPending.clear();
+          receiveState(await api("get_state"));
+          if (selected && detail) {
+            renderRaidStats();
+            loadRaidStats();
+          }
+        }
+      }
+      function renderNotificationSettings() {
+        let n = state.notifications || {};
+        $("notify-enabled").checked = n.enabled !== false;
+        $("notify-mode").value = n.mode || "all";
+        $("notify-keywords").value = (n.keywords || []).join(", ");
+        $("notify-corner").value = n.corner || "bottom_right";
+        $("notification-result").textContent = "";
+        toggleNotificationFields();
+        loadMonitors(n.monitor || "primary");
+      }
+      function toggleNotificationFields() {
+        $("notify-keywords-field").hidden =
+          $("notify-mode").value !== "keywords";
+      }
+      async function loadMonitors(selected) {
+        try {
+          let monitors = (await api("get_monitors")) || [];
+          $("notify-monitor").innerHTML =
+            '<option value="primary">Primary monitor</option>' +
+            monitors
+              .map(
+                (m) => `<option value="${esc(m.id)}">${esc(m.label)}</option>`,
+              )
+              .join("");
+          $("notify-monitor").value = selected;
+          if (!$("notify-monitor").value) $("notify-monitor").value = "primary";
+        } catch (e) {
+          console.error(e);
+        }
+      }
+      async function saveNotificationSettings(test = false) {
+        let value = {
+          enabled: $("notify-enabled").checked,
+          mode: $("notify-mode").value,
+          keywords: $("notify-keywords").value,
+          monitor: $("notify-monitor").value,
+          corner: $("notify-corner").value,
+        };
+        let result;
+        try {
+          result = await api("save_notifications", value);
+          if (result?.ok && test) result = await api("test_notification");
+        } catch (e) {
+          result = { ok: false, message: String(e) };
+        }
+        $("notification-result").textContent = result?.message || "";
+        $("notification-result").classList.toggle("error", !result?.ok);
+      }
 
-
-
-
-</style>
-</head>
-<body>
-<div class="app"><div class="titlebar"><div class="drag pywebview-drag-region"></div><div class="window-controls"><button title="Minimize" onclick="api('minimize')">−</button><button id="max" title="Maximize" onclick="toggleMax()">□</button><button title="Close" class="close" onclick="closeApp()">×</button></div></div>
-<div class="view-host"><div id="posts-view" class="view active"><div class="container"><header class="header"><div><div class="eyebrow">Destiny 1 / Xbox One</div><h1>Looking for Group</h1></div><div class="header-side"><div id="account-avatar"></div><div class="account-meta"><span style="color:#8f8f96;font-size:11px">Signed in as</span><span id="account" class="account-name">—</span></div><button class="settings-btn" title="Settings" aria-label="Settings" onclick="openSettings()"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M8.92 4.56 L9.92 4.22 L10.21 1.86 L13.79 1.86 L14.08 4.22 L15.08 4.56 L16.03 5.03 L17.91 3.56 L20.44 6.09 L18.97 7.97 L19.44 8.92 L19.78 9.92 L22.14 10.21 L22.14 13.79 L19.78 14.08 L19.44 15.08 L18.97 16.02 L20.44 17.91 L17.91 20.44 L16.03 18.97 L15.08 19.44 L14.08 19.78 L13.79 22.14 L10.21 22.14 L9.92 19.78 L8.92 19.44 L7.98 18.97 L6.09 20.44 L3.56 17.91 L5.03 16.02 L4.56 15.08 L4.22 14.08 L1.86 13.79 L1.86 10.21 L4.22 9.92 L4.56 8.92 L5.03 7.98 L3.56 6.09 L6.09 3.56 L7.97 5.03 Z M16.35 12 A4.35 4.35 0 1 0 7.65 12 A4.35 4.35 0 1 0 16.35 12 Z"/></svg></button></div></header>
-<div class="toolbar"><label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.8" cy="10.8" r="6.5"/><path d="m16 16 5 5"/></svg><input id="search" placeholder="Search posts or tags" oninput="renderPosts()"></label><button class="btn" id="refresh" onclick="api('refresh')">Refresh</button><button class="btn" id="account-btn" onclick="accountAction()">Sign in</button></div>
-<div class="section-head"><strong>Posts <span id="count">—</span></strong><span id="updated" class="updated">Checks every 30 seconds</span></div><div id="posts"></div></div></div>
-<div id="settings-view" class="view"><div class="settings-container"><header class="settings-header"><button class="back-btn" title="Back to posts" aria-label="Back to posts" onclick="closeSettings()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><div><div class="eyebrow">Destiny 1 / Xbox One</div><h1>Settings</h1></div></header><section class="settings-section"><h2>Interested message</h2><p>Sent as an Xbox message to the host after you select “I’m interested.” Leave it empty to send only the interest request.</p><textarea id="interest-message" maxlength="1000" placeholder="Optional message to the host"></textarea><div class="save-line"><span id="settings-result" class="settings-result"></span><button class="btn primary" onclick="saveSettings()">Save message</button></div></section><section class="settings-section"><div class="notify-heading"><div><h2>Animations</h2><p>Use smooth transitions and window fades in this app.</p></div><label class="switch"><input id="animations-enabled" type="checkbox" onchange="saveAnimations()"><span class="switch-track"></span><span class="switch-text">On</span></label></div><span id="animation-result" class="settings-result"></span></section><section class="settings-section"><div class="notify-heading"><div><h2>Seasonal themes</h2><p>Automatically changes with your PC’s date. December brings snow; October brings Halloween embers, with effects for the other seasons.</p><span id="current-season" class="season-status"></span></div><label class="switch"><input id="seasonal-themes-enabled" type="checkbox" onchange="saveSeasonalThemes()"><span class="switch-track"></span><span class="switch-text">On</span></label></div><label class="setting-field season-picker"><span>Theme</span><select id="seasonal-theme-mode" onchange="saveSeasonalThemeMode()"><option value="auto">Automatic · based on date</option><option value="christmas">Christmas · snow</option><option value="halloween">Halloween · embers</option><option value="winter">Winter · frost</option><option value="spring">Spring · petals</option><option value="summer">Summer · warm lights</option><option value="autumn">Autumn · leaves</option></select></label><span id="season-result" class="settings-result"></span></section><section class="settings-section"><div class="notify-heading"><div><h2>Notifications</h2><p>New posts can appear in a corner of the monitor you choose. The app must stay open.</p></div><label class="switch"><input id="notify-enabled" type="checkbox"><span class="switch-track"></span><span class="switch-text">On</span></label></div><div class="notify-grid"><label class="setting-field"><span>Notify me about</span><select id="notify-mode" onchange="toggleNotificationFields()"><option value="all">All new posts</option><option value="keywords">Description keywords</option></select></label><label class="setting-field"><span>Monitor</span><select id="notify-monitor"><option value="primary">Primary monitor</option></select></label><label class="setting-field"><span>Corner</span><select id="notify-corner"><option value="top_left">Top left</option><option value="top_right">Top right</option><option value="bottom_left">Bottom left</option><option value="bottom_right">Bottom right</option></select></label></div><label id="notify-keywords-field" class="setting-field keyword-field"><span>Keywords in post description</span><textarea id="notify-keywords" placeholder="370, 380"></textarea><small>Separate keywords with commas or new lines. A post matches if its description contains any keyword.</small></label><div class="save-line"><span id="notification-result" class="settings-result"></span><button class="btn" onclick="saveNotificationSettings(true)">Save & test</button><button class="btn primary" onclick="saveNotificationSettings()">Save notifications</button></div></section><section class="settings-section"><h2>Players to avoid</h2><p>Their posts stay visible and are marked red. Search a gamertag, then select the matching profile.</p><input id="player-search" class="player-search" placeholder="Search Xbox gamertag" autocomplete="off" oninput="queuePlayerSearch()"><div id="search-results" class="search-results"></div><div style="height:25px"></div><h2>On your list <span id="excluded-count">0</span></h2><div id="excluded-list" class="excluded-list"></div></section></div></div></div></div>
-<div id="season-fx" class="season-fx" aria-hidden="true"></div>
-<div id="backdrop" class="backdrop" onclick="if(event.target===this)closeDetail()"><div class="drawer"><div class="drawer-top"><strong>Group post</strong><button class="icon-btn" title="Close details" onclick="closeDetail()">×</button></div><div id="detail-body" class="drawer-body"></div><div id="detail-actions" class="drawer-actions"></div></div></div>
-<script>
-let rosterPendingFor=null,raidStats=new Map(),raidPending=new Set();let state={revision:-1,phase:'starting',posts:[],excluded_players:[],message:'Starting…'},selected=null,detail=null,detailError='',interestResult=null,interestBusy=false,ready=false,maximized=false,searchTimer=null,searchSeq=0,knownPostIds=new Set(),hasSeenInitialPosts=false;
-const $=id=>document.getElementById(id);const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-async function api(method,...args){if(!ready)return;try{return await window.pywebview.api[method](...args)}catch(e){console.error(e);throw e}}
-async function toggleMax(){await api(maximized?'restore':'maximize');maximized=!maximized;document.documentElement.classList.toggle('maximized',maximized);$('max').textContent=maximized?'❐':'□'}
-function accountAction(){if(state.phase==='login'){window.open(state.login_url||'https://www.microsoft.com/link');return}if(state.account){api('sign_out')}else api('begin_login')}
-function avatar(p,cls='avatar'){let url=p.host_picture||'';return url?`<span class="${cls} avatar-fallback">?<img src="${esc(url)}" alt="" onerror="this.remove()"></span>`:`<span class="${cls} avatar-fallback">?</span>`}
-function timeAgo(value){let t=Date.parse(value);if(!Number.isFinite(t))return 'Unknown';let minutes=Math.max(0,Math.floor((Date.now()-t)/60000));if(minutes<1)return 'Just now';let days=Math.floor(minutes/1440);let hours=Math.floor((minutes%1440)/60);let mins=minutes%60;let parts=[];if(days)parts.push(`${days}d`);if(hours)parts.push(`${hours}h`);if(mins)parts.push(`${mins}m`);return `${parts.join(' ')} ago`}
-function updateRelativeTimes(){document.querySelectorAll('[data-posted]').forEach(el=>{el.textContent=timeAgo(el.dataset.posted)});$('refresh').disabled=state.refreshing||['connecting','login'].includes(state.phase)||Date.now()<(state.retry_until||0)}
-function friendBadge(cls=''){return `<span class="friend-badge ${cls}" title="On your Xbox friends list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3"/><path d="M3 19c0-3 2.5-5 6-5s6 2 6 5"/><path d="m17 13 2 2 3-4"/></svg>Friend</span>`}
-function openSettings(){$('settings-result').textContent='';$('interest-message').value=state.interest_message??'';$('animations-enabled').checked=state.animations_enabled!==false;$('seasonal-themes-enabled').checked=state.seasonal_themes_enabled!==false;$('seasonal-theme-mode').value=state.seasonal_theme_mode||'auto';updateSeason();$('raid-key-status').textContent=state.raid_key_configured?'API key saved':'API key needed to load raid clears';$('posts-view').classList.remove('active');$('posts-view').classList.add('posts-away');$('settings-view').classList.add('active');renderExcluded();renderNotificationSettings()}
-async function saveRaidKey(clear=false){let key=clear?'':$('raid-key').value.trim();if(!clear&&!key)return;let result;try{result=await api('save_raid_api_key',key)}catch(e){result={ok:false,message:String(e)}}$('raid-key-status').textContent=result?.message||'';$('raid-key-status').classList.toggle('error',!result?.ok);if(result?.ok){$('raid-key').value='';raidStats.clear();raidPending.clear();receiveState(await api('get_state'));if(selected&&detail){renderRaidStats();loadRaidStats()}}}
-function renderNotificationSettings(){let n=state.notifications||{};$('notify-enabled').checked=n.enabled!==false;$('notify-mode').value=n.mode||'all';$('notify-keywords').value=(n.keywords||[]).join(', ');$('notify-corner').value=n.corner||'bottom_right';$('notification-result').textContent='';toggleNotificationFields();loadMonitors(n.monitor||'primary')}
-function toggleNotificationFields(){$('notify-keywords-field').hidden=$('notify-mode').value!=='keywords'}
-async function loadMonitors(selected){try{let monitors=await api('get_monitors')||[];$('notify-monitor').innerHTML='<option value="primary">Primary monitor</option>'+monitors.map(m=>`<option value="${esc(m.id)}">${esc(m.label)}</option>`).join('');$('notify-monitor').value=selected;if(!$('notify-monitor').value)$('notify-monitor').value='primary'}catch(e){console.error(e)}}
-async function saveNotificationSettings(test=false){let value={enabled:$('notify-enabled').checked,mode:$('notify-mode').value,keywords:$('notify-keywords').value,monitor:$('notify-monitor').value,corner:$('notify-corner').value};let result;try{result=await api('save_notifications',value);if(result?.ok&&test)result=await api('test_notification')}catch(e){result={ok:false,message:String(e)}}$('notification-result').textContent=result?.message||'';$('notification-result').classList.toggle('error',!result?.ok)}
-
-function activeSeason(date=new Date()){let month=date.getMonth();if(month===11)return ['christmas','Christmas · December'];if(month===9)return ['halloween','Halloween · October'];if(month<=1)return ['winter','Winter · January–February'];if(month<=4)return ['spring','Spring · March–May'];if(month<=7)return ['summer','Summer · June–August'];return ['autumn','Autumn · September–November']}
-function updateSeason(){let enabled=state.seasonal_themes_enabled!==false,mode=state.seasonal_theme_mode||'auto',[automatic,autoLabel]=activeSeason(),season=mode==='auto'?automatic:mode,label=mode==='auto'?`Automatic: ${autoLabel}`:`Preview: ${season.charAt(0).toUpperCase()+season.slice(1)}`,current=enabled?season:'';if(document.documentElement.dataset.season!==current){document.documentElement.dataset.season=current;$('season-fx').innerHTML=current?Array.from({length:current==='christmas'?18:12},(_,i)=>{let x=(i*73+17)%97,duration=9+(i*7)%10,delay=-(i*5)%16,size=current==='halloween'||current==='summer'?2+(i%3):current==='spring'||current==='autumn'?5+(i%4):2+(i%4),drift=((i*41)%105)-52;return `<span style="--x:${x}%;--duration:${duration}s;--delay:${delay}s;--size:${size}px;--drift:${drift}px"></span>`}).join(''):''}let status=$('current-season');if(status)status.textContent=enabled?label:'Off'}
-async function saveSeasonalThemes(){let enabled=$('seasonal-themes-enabled').checked,result;try{result=await api('save_seasonal_themes',enabled)}catch(e){result={ok:false,message:String(e)}}$('season-result').textContent=result?.message||'';$('season-result').classList.toggle('error',!result?.ok);if(result?.ok){state.seasonal_themes_enabled=enabled;updateSeason()}else $('seasonal-themes-enabled').checked=state.seasonal_themes_enabled!==false}
-async function saveSeasonalThemeMode(){let mode=$('seasonal-theme-mode').value,result;try{result=await api('save_seasonal_theme_mode',mode)}catch(e){result={ok:false,message:String(e)}}$('season-result').textContent=result?.message||'';$('season-result').classList.toggle('error',!result?.ok);if(result?.ok){state.seasonal_theme_mode=mode;updateSeason()}else $('seasonal-theme-mode').value=state.seasonal_theme_mode||'auto'}
-let closingApp=false;
-function closeApp(){if(closingApp)return;closingApp=true;api('close')}
-async function saveAnimations(){let enabled=$('animations-enabled').checked;let result;try{result=await api('save_animations',enabled)}catch(e){result={ok:false,message:String(e)}}$('animation-result').textContent=result?.message||'';$('animation-result').classList.toggle('error',!result?.ok);if(result?.ok)document.documentElement.classList.toggle('no-motion',!enabled)}
-function closeSettings(){$('settings-view').classList.remove('active');$('posts-view').classList.remove('posts-away');$('posts-view').classList.add('active');$('player-search').value='';$('search-results').innerHTML='';searchSeq++}
-async function saveSettings(){let result;try{result=await api('save_interest_message',$('interest-message').value)}catch(e){result={ok:false,message:String(e)}}$('settings-result').textContent=result.message||'';$('settings-result').classList.toggle('error',!result.ok)}
-function playerAvatar(p){return avatar({host_picture:p.picture})}
-function renderExcluded(){let list=state.excluded_players||[];$('excluded-count').textContent=list.length;$('excluded-list').innerHTML=list.length?list.map(p=>`<div class="player-row excluded-player">${playerAvatar(p)}<span class="player-row-name">${esc(p.gamertag)}</span><button class="btn" style="height:32px" onclick="removeExcluded('${esc(p.xuid)}')">Remove</button></div>`).join(''):'<div class="list-empty">No players added yet.</div>'}
-function queuePlayerSearch(){clearTimeout(searchTimer);let q=$('player-search').value.trim();let seq=++searchSeq;if(q.length<2){$('search-results').innerHTML=q?'Type at least 2 characters.':'';return}$('search-results').innerHTML='<div class="list-empty">Searching Xbox…</div>';searchTimer=setTimeout(()=>searchPlayers(q,seq),300)}
-async function searchPlayers(q,seq){try{let results=await api('search_players',q);if(seq!==searchSeq)return;let existing=new Set((state.excluded_players||[]).map(p=>p.xuid));$('search-results').innerHTML=results.length?results.map((p,i)=>`<button class="player-row" onclick="addExcluded(${i})" ${existing.has(p.xuid)?'disabled':''}>${playerAvatar(p)}<span class="player-row-name">${esc(p.gamertag)}</span><span class="player-row-action">${existing.has(p.xuid)?'Added':'Add to list →'}</span></button>`).join(''):'<div class="list-empty">No matching profile found. Try the full gamertag.</div>';window.playerResults=results}catch(e){if(seq===searchSeq)$('search-results').innerHTML=`<div class="list-empty error">${esc(String(e))}</div>`}}
-async function addExcluded(i){let p=(window.playerResults||[])[i];if(!p)return;let r=await api('add_excluded_player',p);if(!r?.ok){$('search-results').innerHTML=`<div class="list-empty error">${esc(r?.message||'Could not add player.')}</div>`;return}receiveState(await api('get_state'));queuePlayerSearch()}
-async function removeExcluded(xuid){await api('remove_excluded_player',xuid);receiveState(await api('get_state'));queuePlayerSearch()}
-function empty(title,body,action,label){return `<div class="empty"><h2>${title}</h2><p>${body}</p>${action?`<button class="btn primary" onclick="api('${action}')">${label}</button>`:''}</div>`}
-function renderChrome(previous){
- $('account').textContent=state.account||'Not signed in';
- if(!previous||previous.account_picture!==state.account_picture)$('account-avatar').innerHTML=avatar({host_picture:state.account_picture},'account-avatar');
- $('account-btn').textContent=state.phase==='login'?'Open sign-in page':state.account?'Switch account':'Sign in';
- $('count').textContent=state.phase==='ready'?String((state.posts||[]).length):'—';
- $('updated').textContent=state.refresh_error?`Refresh failed · Updated ${state.updated||'earlier'}`:state.updated?`Updated ${state.updated}`:'Checks every 30 seconds';
- $('updated').title=state.refresh_error||'';
- $('refresh').disabled=state.refreshing||['connecting','login'].includes(state.phase)||Date.now()<(state.retry_until||0);
-}
-function cardSignature(p){return JSON.stringify([p.host_name,p.host_picture,p.is_friend,p.is_excluded,p.description,p.posted,p.needs,p.tags])}
-function cardHTML(p){return `<button class="card ${p.is_excluded?'excluded':p.is_friend?'friend':''}" data-post-id="${esc(p.id)}" onclick="openPost(this.dataset.postId)"><div class="card-head">${avatar(p)}<span class="host">${esc(p.host_name||'Xbox player')}</span>${p.is_friend?friendBadge():''}${p.is_excluded?'<span class="excluded-badge">Avoid</span>':''}<time class="time" data-posted="${esc(p.posted||'')}">${timeAgo(p.posted)}</time></div><div class="description">${esc(p.description)}</div><div class="card-foot"><span class="pill slots">${p.needs} needed</span>${(p.tags||[]).slice(0,3).map(t=>`<span class="pill">${esc(t)}</span>`).join('')}<span class="more">View details →</span></div></button>`}
-function renderPosts(){
- if(state.phase==='login'){$('posts').innerHTML=empty('Finish signing in','Enter this code on the Microsoft page opened in your browser.','','')+`<div class="login-code" style="text-align:center">${esc(state.login_code||'')}</div>`;return}
- if(state.phase==='signed_out'){knownPostIds.clear();hasSeenInitialPosts=false;$('posts').innerHTML=empty('Sign in to view posts','Your Xbox account is needed to load Destiny 1 groups.','begin_login','Sign in with Microsoft');return}
- if(state.phase==='connecting'||state.phase==='starting'){$('posts').innerHTML=empty('Loading posts','Connecting to Xbox Live…');return}
- if(state.phase==='error'){$('posts').innerHTML=empty('Could not load posts',`<span class="error">${esc(state.message)}</span>`,'refresh','Try again');return}
- let all=state.posts||[];
- if(!all.length){hasSeenInitialPosts=true;$('posts').innerHTML=empty('No open posts','The list will check again in 30 seconds.');return}
- let container=$('posts'),grid=container.querySelector('.grid');
- if(!grid){container.innerHTML='<div class="grid"></div><div id="no-matches" class="empty" hidden><h2>No matches</h2><p>Try another search.</p></div>';grid=container.querySelector('.grid')}
- let existing=new Map([...grid.children].map(node=>[node.dataset.postId,node]));let wanted=new Set();let term=$('search').value.trim().toLowerCase();let visible=0;
- all.forEach((p,index)=>{let id=String(p.id),sig=cardSignature(p),node=existing.get(id);wanted.add(id);
-  let matches=(p.description+' '+p.host_name+' '+(p.tags||[]).join(' ')).toLowerCase().includes(term);
-  let newVisiblePost=!node&&hasSeenInitialPosts&&!knownPostIds.has(id)&&matches;
-  if(!node||node._sig!==sig){let template=document.createElement('template');template.innerHTML=cardHTML(p);let replacement=template.content.firstElementChild;replacement._sig=sig;if(node)node.replaceWith(replacement);node=replacement;if(newVisiblePost){node.classList.add('entering');node.addEventListener('animationend',()=>node.classList.remove('entering'),{once:true})}}
-  let at=grid.children[index];if(at!==node)grid.insertBefore(node,at||null);
-  node.hidden=!matches;if(matches)visible++;
- });
- all.forEach(p=>knownPostIds.add(String(p.id)));hasSeenInitialPosts=true;
- [...grid.children].forEach(node=>{if(!wanted.has(node.dataset.postId))node.remove()});
- $('no-matches').hidden=visible>0;
-
-}
-async function openPost(id){selected=id;detail=null;detailError='';interestResult=null;$('backdrop').classList.add('show');renderDetail();try{let found=await api('get_detail',id);if(selected!==id)return;detail=found}catch(e){if(selected!==id)return;detailError=String(e)}renderDetail();if(detail)loadRaidStats()}
-function closeDetail(){selected=null;$('backdrop').classList.remove('show')}
-function rosterSlots(p){let players=p.confirmed_players||[];let target=Math.max(Number(p.target)||0,players.length+(Number(p.needs)||0));return {players,target}}
-function rosterRow(player,index){return player?`<div class="roster-slot filled"><div class="slot-main">${avatar({host_picture:player.picture})}<span class="slot-name">${esc(player.gamertag)}</span><span class="raid-count" data-raid-xuid="${esc(player.xuid)}">… clears</span></div><span class="slot-badge">${player.is_excluded?'<span class="excluded-badge">Avoid</span>':player.is_friend?friendBadge():''}</span></div>`:`<div class="roster-slot open"><div class="slot-main"><span class="slot-placeholder" aria-hidden="true"></span><span class="slot-name">Open slot</span></div></div>`}
-function renderRoster(){if(!detail||!$('roster-list'))return;let {players,target}=rosterSlots(detail);$('roster-summary').textContent=target?`${players.length} / ${target} filled`:'Slots unavailable';let list=$('roster-list');for(let i=0;i<target;i++){let player=players[i]||null;let sig=JSON.stringify(player?['filled',player.xuid,player.gamertag,player.picture,player.is_friend,player.is_excluded]:['open']);let old=list.children[i];if(old&&old._sig===sig)continue;let template=document.createElement('template');template.innerHTML=rosterRow(player,i);let row=template.content.firstElementChild;row._sig=sig;if(old){if(old.classList.contains('open')&&player){row.classList.add('filled-new');row.addEventListener('animationend',()=>row.classList.remove('filled-new'),{once:true})}old.replaceWith(row)}else list.appendChild(row)}while(list.children.length>target)list.lastElementChild.remove();if(!target)list.innerHTML='<div class="confirmed-empty">Slots unavailable for this post.</div>';renderRaidStats()}
-async function updateRoster(){let id=selected;if(!id||!detail||rosterPendingFor===id)return;rosterPendingFor=id;try{let roster=await api('get_roster',id);if(selected!==id||!detail)return;detail.confirmed_players=roster.confirmed_players||[];if(roster.target)detail.target=roster.target;detail.needs=Math.max(0,(Number(detail.target)||0)-detail.confirmed_players.length);renderRoster();loadRaidStats()}catch(e){console.error(e)}finally{if(rosterPendingFor===id)rosterPendingFor=null}}
-function raidPlayers(){if(!detail)return[];let all=[{xuid:detail.host_xuid,gamertag:detail.host_legacy_name||detail.host_name},...(detail.confirmed_players||[]).map(p=>({xuid:p.xuid,gamertag:p.legacy_gamertag||p.gamertag}))];return [...new Map(all.filter(p=>p.xuid&&p.gamertag).map(p=>[String(p.xuid),{xuid:String(p.xuid),gamertag:p.gamertag}])).values()]}
-function renderRaidStats(){if(!detail||!$('raid-total'))return;for(let el of $('detail-body').querySelectorAll('[data-raid-xuid]')){let stat=raidStats.get(el.dataset.raidXuid);el.dataset.status=stat?.status||'loading';el.textContent=stat?.status==='ok'?`${stat.count.toLocaleString()} clears`:stat?.status==='unavailable'?'— clears':stat?.status==='error'?'Stats unavailable':state.raid_key_configured?'… clears':'— clears';el.title=stat?.message||''}let players=raidPlayers(),known=players.map(p=>raidStats.get(p.xuid)).filter(s=>s?.status==='ok'),total=known.reduce((sum,s)=>sum+s.count,0);$('raid-total').textContent=!state.raid_key_configured?'Add Bungie API key in Settings':!known.length&&players.length?'Group clears: Loading…':known.length===players.length?`Group clears: ${total.toLocaleString()}`:`Group clears: ${total.toLocaleString()} known`}
-async function loadRaidStats(){if(!detail||!state.raid_key_configured)return;let id=selected,pending=raidPlayers().filter(p=>!raidStats.has(p.xuid)&&!raidPending.has(p.xuid));if(!pending.length)return;pending.forEach(p=>raidPending.add(p.xuid));renderRaidStats();try{let result=await api('get_raid_clears',pending);for(let [xuid,stat] of Object.entries(result?.players||{}))raidStats.set(xuid,stat)}catch(e){for(let p of pending)raidStats.set(p.xuid,{count:null,status:'error',message:String(e)})}finally{pending.forEach(p=>raidPending.delete(p.xuid));if(selected===id)renderRaidStats()}}
-function renderDetail(){if(!selected)return;if(detailError){$('detail-body').innerHTML=empty('Post unavailable',esc(detailError));$('detail-actions').innerHTML='';return}if(!detail){$('detail-body').innerHTML=empty('Loading details','Checking this post on Xbox…');$('detail-actions').innerHTML='';return}
- let p=detail;let applied=(state.applied_ids||[]).includes(p.id);
- $('detail-body').innerHTML=`<div class="profile">${avatar(p)}<div><div class="profile-name-row"><span class="profile-name">${esc(p.host_name||'Xbox player')}</span><span class="raid-count" data-raid-xuid="${esc(p.host_xuid)}">… clears</span>${p.is_friend?friendBadge('detail-friend'):''}${p.is_excluded?'<span class="excluded-badge">Avoid</span>':''}</div><div class="profile-sub">Posted <time data-posted="${esc(p.posted||'')}">${timeAgo(p.posted)}</time></div></div></div><div class="detail-label">Post</div><div class="detail-description">${esc(p.description)}</div>${p.scheduled?`<div class="scheduled-line">Scheduled ${esc(p.scheduled.replace('T',' ').slice(0,16))}</div>`:''}<div class="roster-heading"><div class="detail-label">Fireteam slots</div><div class="roster-meta"><span id="roster-summary" class="roster-summary"></span><span id="raid-total" class="raid-total"></span></div></div><div id="roster-list" class="roster-list"></div>`;
- renderRoster();
- $('detail-actions').innerHTML=`${interestResult?`<p class="result ${interestResult.ok?'':'error'}">${esc(interestResult.message)}</p>`:''}<button class="btn primary" ${applied||interestBusy?'disabled':''} onclick="sendInterest()">${interestBusy?'Sending request…':applied?'Interest sent':'I’m interested'}</button>`;
-}
-async function sendInterest(){if(!detail||interestBusy)return;interestBusy=true;renderDetail();try{interestResult=await api('apply_interest',detail.id)}catch(e){interestResult={ok:false,message:String(e)}}interestBusy=false;renderDetail()}
-function receiveState(next){if(!next||next.revision<=(state.revision??-1))return;let previous=state;let postsChanged=next.phase!==previous.phase||JSON.stringify(next.posts)!==JSON.stringify(previous.posts);let excludedChanged=JSON.stringify(next.excluded_players)!==JSON.stringify(previous.excluded_players);let detailChanged=excludedChanged||JSON.stringify(next.applied_ids)!==JSON.stringify(previous.applied_ids)||next.interest_message!==previous.interest_message;state=next;document.documentElement.classList.toggle('no-motion',next.animations_enabled===false);updateSeason();renderChrome(previous);if(postsChanged)renderPosts();if(excludedChanged)renderExcluded();if(selected&&detail&&detailChanged)renderDetail()}
-async function verifyRevision(){if(!ready)return;try{let revision=await api('get_revision');if(revision>state.revision)receiveState(await api('get_state'))}catch(e){console.error(e)}}
-document.querySelector('#settings-view .settings-section').insertAdjacentHTML('afterend','<section class="settings-section"><h2>Raid clears</h2><p>Load Destiny 1 raid clears when you open a post. Your Bungie API key stays in this PC’s app settings.</p><input id="raid-key" class="raid-key-input" type="password" placeholder="Bungie API key" autocomplete="off"><div class="save-line"><span id="raid-key-status" class="settings-result"></span><button class="btn" onclick="saveRaidKey(true)">Remove key</button><button class="btn primary" onclick="saveRaidKey()">Save key</button></div></section>');
-window.addEventListener('pywebviewready',()=>{ready=true;api('connect_ui').then(receiveState).catch(console.error).finally(()=>api('show_window'));setInterval(verifyRevision,30000);setInterval(updateRelativeTimes,15000);setInterval(updateSeason,60000);setInterval(updateRoster,15000);setInterval(()=>{if(state.phase==='ready'&&!state.refreshing&&Date.now()>=(state.retry_until||0))api('refresh')},30000)});document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeDetail();closeSettings()}});renderChrome();renderPosts();updateSeason();
-</script>
-</body>
+      function activeSeason(date = new Date()) {
+        let month = date.getMonth();
+        if (month === 11) return ["christmas", "Christmas · December"];
+        if (month === 9) return ["halloween", "Halloween · October"];
+        if (month <= 1) return ["winter", "Winter · January–February"];
+        if (month <= 4) return ["spring", "Spring · March–May"];
+        if (month <= 7) return ["summer", "Summer · June–August"];
+        return ["autumn", "Autumn · September–November"];
+      }
+      function updateSeason() {
+        let enabled = state.seasonal_themes_enabled !== false,
+          mode = state.seasonal_theme_mode || "auto",
+          [automatic, autoLabel] = activeSeason(),
+          season = mode === "auto" ? automatic : mode,
+          label =
+            mode === "auto"
+              ? `Automatic: ${autoLabel}`
+              : `Preview: ${season.charAt(0).toUpperCase() + season.slice(1)}`,
+          current = enabled ? season : "";
+        if (document.documentElement.dataset.season !== current) {
+          document.documentElement.dataset.season = current;
+          $("season-fx").innerHTML = current
+            ? Array.from(
+                { length: current === "christmas" ? 18 : 12 },
+                (_, i) => {
+                  let x = (i * 73 + 17) % 97,
+                    duration = 9 + ((i * 7) % 10),
+                    delay = -(i * 5) % 16,
+                    size =
+                      current === "halloween" || current === "summer"
+                        ? 2 + (i % 3)
+                        : current === "spring" || current === "autumn"
+                          ? 5 + (i % 4)
+                          : 2 + (i % 4),
+                    drift = ((i * 41) % 105) - 52;
+                  return `<span style="--x:${x}%;--duration:${duration}s;--delay:${delay}s;--size:${size}px;--drift:${drift}px"></span>`;
+                },
+              ).join("")
+            : "";
+        }
+        let status = $("current-season");
+        if (status) status.textContent = enabled ? label : "Off";
+      }
+      async function saveSeasonalThemes() {
+        let enabled = $("seasonal-themes-enabled").checked,
+          result;
+        try {
+          result = await api("save_seasonal_themes", enabled);
+        } catch (e) {
+          result = { ok: false, message: String(e) };
+        }
+        $("season-result").textContent = result?.message || "";
+        $("season-result").classList.toggle("error", !result?.ok);
+        if (result?.ok) {
+          state.seasonal_themes_enabled = enabled;
+          updateSeason();
+        } else
+          $("seasonal-themes-enabled").checked =
+            state.seasonal_themes_enabled !== false;
+      }
+      async function saveSeasonalThemeMode() {
+        let mode = $("seasonal-theme-mode").value,
+          result;
+        try {
+          result = await api("save_seasonal_theme_mode", mode);
+        } catch (e) {
+          result = { ok: false, message: String(e) };
+        }
+        $("season-result").textContent = result?.message || "";
+        $("season-result").classList.toggle("error", !result?.ok);
+        if (result?.ok) {
+          state.seasonal_theme_mode = mode;
+          updateSeason();
+        } else
+          $("seasonal-theme-mode").value = state.seasonal_theme_mode || "auto";
+      }
+      let closingApp = false;
+      function closeApp() {
+        if (closingApp) return;
+        closingApp = true;
+        api("close");
+      }
+      async function saveAnimations() {
+        let enabled = $("animations-enabled").checked;
+        let result;
+        try {
+          result = await api("save_animations", enabled);
+        } catch (e) {
+          result = { ok: false, message: String(e) };
+        }
+        $("animation-result").textContent = result?.message || "";
+        $("animation-result").classList.toggle("error", !result?.ok);
+        if (result?.ok)
+          document.documentElement.classList.toggle("no-motion", !enabled);
+      }
+      function closeSettings() {
+        $("settings-view").classList.remove("active");
+        $("posts-view").classList.remove("posts-away");
+        $("posts-view").classList.add("active");
+        $("player-search").value = "";
+        $("search-results").innerHTML = "";
+        searchSeq++;
+      }
+      async function saveSettings() {
+        let result;
+        try {
+          result = await api(
+            "save_interest_message",
+            $("interest-message").value,
+          );
+        } catch (e) {
+          result = { ok: false, message: String(e) };
+        }
+        $("settings-result").textContent = result.message || "";
+        $("settings-result").classList.toggle("error", !result.ok);
+      }
+      function playerAvatar(p) {
+        return avatar({ host_picture: p.picture });
+      }
+      function renderExcluded() {
+        let list = state.excluded_players || [];
+        $("excluded-count").textContent = list.length;
+        $("excluded-list").innerHTML = list.length
+          ? list
+              .map(
+                (p) =>
+                  `<div class="player-row excluded-player">${playerAvatar(p)}<span class="player-row-name">${esc(p.gamertag)}</span><button class="btn" style="height:32px" onclick="removeExcluded('${esc(p.xuid)}')">Remove</button></div>`,
+              )
+              .join("")
+          : '<div class="list-empty">No players added yet.</div>';
+      }
+      function queuePlayerSearch() {
+        clearTimeout(searchTimer);
+        let q = $("player-search").value.trim();
+        let seq = ++searchSeq;
+        if (q.length < 2) {
+          $("search-results").innerHTML = q
+            ? "Type at least 2 characters."
+            : "";
+          return;
+        }
+        $("search-results").innerHTML =
+          '<div class="list-empty">Searching Xbox…</div>';
+        searchTimer = setTimeout(() => searchPlayers(q, seq), 300);
+      }
+      async function searchPlayers(q, seq) {
+        try {
+          let results = await api("search_players", q);
+          if (seq !== searchSeq) return;
+          let existing = new Set(
+            (state.excluded_players || []).map((p) => p.xuid),
+          );
+          $("search-results").innerHTML = results.length
+            ? results
+                .map(
+                  (p, i) =>
+                    `<button class="player-row" onclick="addExcluded(${i})" ${existing.has(p.xuid) ? "disabled" : ""}>${playerAvatar(p)}<span class="player-row-name">${esc(p.gamertag)}</span><span class="player-row-action">${existing.has(p.xuid) ? "Added" : "Add to list →"}</span></button>`,
+                )
+                .join("")
+            : '<div class="list-empty">No matching profile found. Try the full gamertag.</div>';
+          window.playerResults = results;
+        } catch (e) {
+          if (seq === searchSeq)
+            $("search-results").innerHTML =
+              `<div class="list-empty error">${esc(String(e))}</div>`;
+        }
+      }
+      async function addExcluded(i) {
+        let p = (window.playerResults || [])[i];
+        if (!p) return;
+        let r = await api("add_excluded_player", p);
+        if (!r?.ok) {
+          $("search-results").innerHTML =
+            `<div class="list-empty error">${esc(r?.message || "Could not add player.")}</div>`;
+          return;
+        }
+        receiveState(await api("get_state"));
+        queuePlayerSearch();
+      }
+      async function removeExcluded(xuid) {
+        await api("remove_excluded_player", xuid);
+        receiveState(await api("get_state"));
+        queuePlayerSearch();
+      }
+      function empty(title, body, action, label) {
+        return `<div class="empty"><h2>${title}</h2><p>${body}</p>${action ? `<button class="btn primary" onclick="api('${action}')">${label}</button>` : ""}</div>`;
+      }
+      function renderChrome(previous) {
+        $("account").textContent = state.account || "Not signed in";
+        if (!previous || previous.account_picture !== state.account_picture)
+          $("account-avatar").innerHTML = avatar(
+            { host_picture: state.account_picture },
+            "account-avatar",
+          );
+        $("account-btn").textContent =
+          state.phase === "login"
+            ? "Open sign-in page"
+            : state.account
+              ? "Switch account"
+              : "Sign in";
+        $("count").textContent =
+          state.phase === "ready" ? String((state.posts || []).length) : "—";
+        $("updated").textContent = state.refresh_error
+          ? `Refresh failed · Updated ${state.updated || "earlier"}`
+          : state.updated
+            ? `Updated ${state.updated}`
+            : "Checks every 30 seconds";
+        $("updated").title = state.refresh_error || "";
+        $("refresh").disabled =
+          state.refreshing ||
+          ["connecting", "login"].includes(state.phase) ||
+          Date.now() < (state.retry_until || 0);
+      }
+      function cardSignature(p) {
+        return JSON.stringify([
+          p.host_name,
+          p.host_picture,
+          p.is_friend,
+          p.is_excluded,
+          p.description,
+          p.posted,
+          p.needs,
+          p.tags,
+        ]);
+      }
+      function cardHTML(p) {
+        return `<button class="card ${p.is_excluded ? "excluded" : p.is_friend ? "friend" : ""}" data-post-id="${esc(p.id)}" onclick="openPost(this.dataset.postId)"><div class="card-head">${avatar(p)}<span class="host">${esc(p.host_name || "Xbox player")}</span>${p.is_friend ? friendBadge() : ""}${p.is_excluded ? '<span class="excluded-badge">Avoid</span>' : ""}<time class="time" data-posted="${esc(p.posted || "")}">${timeAgo(p.posted)}</time></div><div class="description">${esc(p.description)}</div><div class="card-foot"><span class="pill slots">${p.needs} needed</span>${(
+          p.tags || []
+        )
+          .slice(0, 3)
+          .map((t) => `<span class="pill">${esc(t)}</span>`)
+          .join("")}<span class="more">View details →</span></div></button>`;
+      }
+      function renderPosts() {
+        if (state.phase === "login") {
+          $("posts").innerHTML =
+            empty(
+              "Finish signing in",
+              "Enter this code on the Microsoft page opened in your browser.",
+              "",
+              "",
+            ) +
+            `<div class="login-code" style="text-align:center">${esc(state.login_code || "")}</div>`;
+          return;
+        }
+        if (state.phase === "signed_out") {
+          knownPostIds.clear();
+          hasSeenInitialPosts = false;
+          $("posts").innerHTML = empty(
+            "Sign in to view posts",
+            "Your Xbox account is needed to load Destiny 1 groups.",
+            "begin_login",
+            "Sign in with Microsoft",
+          );
+          return;
+        }
+        if (state.phase === "connecting" || state.phase === "starting") {
+          $("posts").innerHTML = empty(
+            "Loading posts",
+            "Connecting to Xbox Live…",
+          );
+          return;
+        }
+        if (state.phase === "error") {
+          $("posts").innerHTML = empty(
+            "Could not load posts",
+            `<span class="error">${esc(state.message)}</span>`,
+            "refresh",
+            "Try again",
+          );
+          return;
+        }
+        let all = state.posts || [];
+        if (!all.length) {
+          hasSeenInitialPosts = true;
+          $("posts").innerHTML = empty(
+            "No open posts",
+            "The list will check again in 30 seconds.",
+          );
+          return;
+        }
+        let container = $("posts"),
+          grid = container.querySelector(".grid");
+        if (!grid) {
+          container.innerHTML =
+            '<div class="grid"></div><div id="no-matches" class="empty" hidden><h2>No matches</h2><p>Try another search.</p></div>';
+          grid = container.querySelector(".grid");
+        }
+        let existing = new Map(
+          [...grid.children].map((node) => [node.dataset.postId, node]),
+        );
+        let wanted = new Set();
+        let term = $("search").value.trim().toLowerCase();
+        let visible = 0;
+        all.forEach((p, index) => {
+          let id = String(p.id),
+            sig = cardSignature(p),
+            node = existing.get(id);
+          wanted.add(id);
+          let matches = (
+            p.description +
+            " " +
+            p.host_name +
+            " " +
+            (p.tags || []).join(" ")
+          )
+            .toLowerCase()
+            .includes(term);
+          let newVisiblePost =
+            !node && hasSeenInitialPosts && !knownPostIds.has(id) && matches;
+          if (!node || node._sig !== sig) {
+            let template = document.createElement("template");
+            template.innerHTML = cardHTML(p);
+            let replacement = template.content.firstElementChild;
+            replacement._sig = sig;
+            if (node) node.replaceWith(replacement);
+            node = replacement;
+            if (newVisiblePost) {
+              node.classList.add("entering");
+              node.addEventListener(
+                "animationend",
+                () => node.classList.remove("entering"),
+                { once: true },
+              );
+            }
+          }
+          let at = grid.children[index];
+          if (at !== node) grid.insertBefore(node, at || null);
+          node.hidden = !matches;
+          if (matches) visible++;
+        });
+        all.forEach((p) => knownPostIds.add(String(p.id)));
+        hasSeenInitialPosts = true;
+        [...grid.children].forEach((node) => {
+          if (!wanted.has(node.dataset.postId)) node.remove();
+        });
+        $("no-matches").hidden = visible > 0;
+      }
+      async function openPost(id) {
+        selected = id;
+        detail = null;
+        detailError = "";
+        interestResult = null;
+        $("backdrop").classList.add("show");
+        renderDetail();
+        try {
+          let found = await api("get_detail", id);
+          if (selected !== id) return;
+          detail = found;
+        } catch (e) {
+          if (selected !== id) return;
+          detailError = String(e);
+        }
+        renderDetail();
+        if (detail) loadRaidStats();
+      }
+      function closeDetail() {
+        selected = null;
+        $("backdrop").classList.remove("show");
+      }
+      function rosterSlots(p) {
+        let players = p.confirmed_players || [];
+        let target = Math.max(
+          Number(p.target) || 0,
+          players.length + (Number(p.needs) || 0),
+        );
+        return { players, target };
+      }
+      function rosterRow(player, index) {
+        return player
+          ? `<div class="roster-slot filled"><div class="slot-main">${avatar({ host_picture: player.picture })}<span class="slot-name">${esc(player.gamertag)}</span><span class="raid-count" data-raid-xuid="${esc(player.xuid)}">… clears</span></div><span class="slot-badge">${player.is_excluded ? '<span class="excluded-badge">Avoid</span>' : player.is_friend ? friendBadge() : ""}</span></div>`
+          : `<div class="roster-slot open"><div class="slot-main"><span class="slot-placeholder" aria-hidden="true"></span><span class="slot-name">Open slot</span></div></div>`;
+      }
+      function renderRoster() {
+        if (!detail || !$("roster-list")) return;
+        let { players, target } = rosterSlots(detail);
+        $("roster-summary").textContent = target
+          ? `${players.length} / ${target} filled`
+          : "Slots unavailable";
+        let list = $("roster-list");
+        for (let i = 0; i < target; i++) {
+          let player = players[i] || null;
+          let sig = JSON.stringify(
+            player
+              ? [
+                  "filled",
+                  player.xuid,
+                  player.gamertag,
+                  player.picture,
+                  player.is_friend,
+                  player.is_excluded,
+                ]
+              : ["open"],
+          );
+          let old = list.children[i];
+          if (old && old._sig === sig) continue;
+          let template = document.createElement("template");
+          template.innerHTML = rosterRow(player, i);
+          let row = template.content.firstElementChild;
+          row._sig = sig;
+          if (old) {
+            if (old.classList.contains("open") && player) {
+              row.classList.add("filled-new");
+              row.addEventListener(
+                "animationend",
+                () => row.classList.remove("filled-new"),
+                { once: true },
+              );
+            }
+            old.replaceWith(row);
+          } else list.appendChild(row);
+        }
+        while (list.children.length > target) list.lastElementChild.remove();
+        if (!target)
+          list.innerHTML =
+            '<div class="confirmed-empty">Slots unavailable for this post.</div>';
+        renderRaidStats();
+      }
+      async function updateRoster() {
+        let id = selected;
+        if (!id || !detail || rosterPendingFor === id) return;
+        rosterPendingFor = id;
+        try {
+          let roster = await api("get_roster", id);
+          if (selected !== id || !detail) return;
+          detail.confirmed_players = roster.confirmed_players || [];
+          if (roster.target) detail.target = roster.target;
+          detail.needs = Math.max(
+            0,
+            (Number(detail.target) || 0) - detail.confirmed_players.length,
+          );
+          renderRoster();
+          loadRaidStats();
+        } catch (e) {
+          console.error(e);
+        } finally {
+          if (rosterPendingFor === id) rosterPendingFor = null;
+        }
+      }
+      function raidPlayers() {
+        if (!detail) return [];
+        let all = [
+          {
+            xuid: detail.host_xuid,
+            gamertag: detail.host_legacy_name || detail.host_name,
+          },
+          ...(detail.confirmed_players || []).map((p) => ({
+            xuid: p.xuid,
+            gamertag: p.legacy_gamertag || p.gamertag,
+          })),
+        ];
+        return [
+          ...new Map(
+            all
+              .filter((p) => p.xuid && p.gamertag)
+              .map((p) => [
+                String(p.xuid),
+                { xuid: String(p.xuid), gamertag: p.gamertag },
+              ]),
+          ).values(),
+        ];
+      }
+      function renderRaidStats() {
+        if (!detail || !$("raid-total")) return;
+        for (let el of $("detail-body").querySelectorAll("[data-raid-xuid]")) {
+          let stat = raidStats.get(el.dataset.raidXuid);
+          el.dataset.status = stat?.status || "loading";
+          el.textContent =
+            stat?.status === "ok"
+              ? `${stat.count.toLocaleString()} clears`
+              : stat?.status === "unavailable"
+                ? "— clears"
+                : stat?.status === "error"
+                  ? "Stats unavailable"
+                  : state.raid_key_configured
+                    ? "… clears"
+                    : "— clears";
+          el.title = stat?.message || "";
+        }
+        let players = raidPlayers(),
+          known = players
+            .map((p) => raidStats.get(p.xuid))
+            .filter((s) => s?.status === "ok"),
+          total = known.reduce((sum, s) => sum + s.count, 0);
+        $("raid-total").textContent = !state.raid_key_configured
+          ? "Add Bungie API key in Settings"
+          : !known.length && players.length
+            ? "Group clears: Loading…"
+            : known.length === players.length
+              ? `Group clears: ${total.toLocaleString()}`
+              : `Group clears: ${total.toLocaleString()} known`;
+      }
+      async function loadRaidStats() {
+        if (!detail || !state.raid_key_configured) return;
+        let id = selected,
+          pending = raidPlayers().filter(
+            (p) => !raidStats.has(p.xuid) && !raidPending.has(p.xuid),
+          );
+        if (!pending.length) return;
+        pending.forEach((p) => raidPending.add(p.xuid));
+        renderRaidStats();
+        try {
+          let result = await api("get_raid_clears", pending);
+          for (let [xuid, stat] of Object.entries(result?.players || {}))
+            raidStats.set(xuid, stat);
+        } catch (e) {
+          for (let p of pending)
+            raidStats.set(p.xuid, {
+              count: null,
+              status: "error",
+              message: String(e),
+            });
+        } finally {
+          pending.forEach((p) => raidPending.delete(p.xuid));
+          if (selected === id) renderRaidStats();
+        }
+      }
+      function renderDetail() {
+        if (!selected) return;
+        if (detailError) {
+          $("detail-body").innerHTML = empty(
+            "Post unavailable",
+            esc(detailError),
+          );
+          $("detail-actions").innerHTML = "";
+          return;
+        }
+        if (!detail) {
+          $("detail-body").innerHTML = empty(
+            "Loading details",
+            "Checking this post on Xbox…",
+          );
+          $("detail-actions").innerHTML = "";
+          return;
+        }
+        let p = detail;
+        let applied = (state.applied_ids || []).includes(p.id);
+        $("detail-body").innerHTML =
+          `<div class="profile">${avatar(p)}<div><div class="profile-name-row"><span class="profile-name">${esc(p.host_name || "Xbox player")}</span><span class="raid-count" data-raid-xuid="${esc(p.host_xuid)}">… clears</span>${p.is_friend ? friendBadge("detail-friend") : ""}${p.is_excluded ? '<span class="excluded-badge">Avoid</span>' : ""}</div><div class="profile-sub">Posted <time data-posted="${esc(p.posted || "")}">${timeAgo(p.posted)}</time></div></div></div><div class="detail-label">Post</div><div class="detail-description">${esc(p.description)}</div>${p.scheduled ? `<div class="scheduled-line">Scheduled ${esc(p.scheduled.replace("T", " ").slice(0, 16))}</div>` : ""}<div class="roster-heading"><div class="detail-label">Fireteam slots</div><div class="roster-meta"><span id="roster-summary" class="roster-summary"></span><span id="raid-total" class="raid-total"></span></div></div><div id="roster-list" class="roster-list"></div>`;
+        renderRoster();
+        $("detail-actions").innerHTML =
+          `${interestResult ? `<p class="result ${interestResult.ok ? "" : "error"}">${esc(interestResult.message)}</p>` : ""}<button class="btn primary" ${applied || interestBusy ? "disabled" : ""} onclick="sendInterest()">${interestBusy ? "Sending request…" : applied ? "Interest sent" : "I’m interested"}</button>`;
+      }
+      async function sendInterest() {
+        if (!detail || interestBusy) return;
+        interestBusy = true;
+        renderDetail();
+        try {
+          interestResult = await api("apply_interest", detail.id);
+        } catch (e) {
+          interestResult = { ok: false, message: String(e) };
+        }
+        interestBusy = false;
+        renderDetail();
+      }
+      function receiveState(next) {
+        if (!next || next.revision <= (state.revision ?? -1)) return;
+        let previous = state;
+        let postsChanged =
+          next.phase !== previous.phase ||
+          JSON.stringify(next.posts) !== JSON.stringify(previous.posts);
+        let excludedChanged =
+          JSON.stringify(next.excluded_players) !==
+          JSON.stringify(previous.excluded_players);
+        let detailChanged =
+          excludedChanged ||
+          JSON.stringify(next.applied_ids) !==
+            JSON.stringify(previous.applied_ids) ||
+          next.interest_message !== previous.interest_message;
+        state = next;
+        document.documentElement.classList.toggle(
+          "no-motion",
+          next.animations_enabled === false,
+        );
+        updateSeason();
+        renderChrome(previous);
+        if (postsChanged) renderPosts();
+        if (excludedChanged) renderExcluded();
+        if (selected && detail && detailChanged) renderDetail();
+      }
+      async function verifyRevision() {
+        if (!ready) return;
+        try {
+          let revision = await api("get_revision");
+          if (revision > state.revision) receiveState(await api("get_state"));
+        } catch (e) {
+          console.error(e);
+        }
+      }
+      document
+        .querySelector("#settings-view .settings-section")
+        .insertAdjacentHTML(
+          "afterend",
+          '<section class="settings-section"><h2>Raid clears</h2><p>Load Destiny 1 raid clears when you open a post. Your Bungie API key stays in this PC’s app settings.</p><input id="raid-key" class="raid-key-input" type="password" placeholder="Bungie API key" autocomplete="off"><div class="save-line"><span id="raid-key-status" class="settings-result"></span><button class="btn" onclick="saveRaidKey(true)">Remove key</button><button class="btn primary" onclick="saveRaidKey()">Save key</button></div></section>',
+        );
+      window.addEventListener("pywebviewready", () => {
+        ready = true;
+        api("connect_ui")
+          .then(receiveState)
+          .catch(console.error)
+          .finally(() => api("show_window"));
+        setInterval(verifyRevision, 30000);
+        setInterval(updateRelativeTimes, 15000);
+        setInterval(updateSeason, 60000);
+        setInterval(updateRoster, 15000);
+        setInterval(() => {
+          if (
+            state.phase === "ready" &&
+            !state.refreshing &&
+            Date.now() >= (state.retry_until || 0)
+          )
+            api("refresh");
+        }, 30000);
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          closeDetail();
+          closeSettings();
+        }
+      });
+      renderChrome();
+      renderPosts();
+      updateSeason();
+    </script>
+  </body>
 </html>

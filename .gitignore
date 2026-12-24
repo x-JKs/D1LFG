@@ -1,6 +1,7 @@
 # Only the reviewed source and publishing files are eligible for GitHub.
 *
 !.gitignore
+!.gitattributes
 !README.md
 !Update-GitHub.bat
 !Create-Release.bat

@@ -1,0 +1,10 @@
+/.gitattributes text eol=lf
+/.gitignore text eol=lf
+*.py text eol=lf
+*.html text eol=lf
+*.ps1 text eol=lf
+*.md text eol=lf
+*.txt text eol=lf
+*.bat text eol=crlf
+*.png binary
+*.ico binary
