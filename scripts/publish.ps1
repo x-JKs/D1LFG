@@ -9,6 +9,7 @@ $ErrorActionPreference = 'Stop'
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $repository = 'x-JKs/D1LFG'
 $tokenWasEntered = $false
+$authVerified = $false
 Set-Location -LiteralPath $repo
 
 function Run([string]$program, [string[]]$arguments) {
@@ -82,11 +83,10 @@ function Ensure-Identity {
 }
 
 function Ensure-GitHubAuth {
-    & gh auth status --hostname github.com *> $null
-    if ($LASTEXITCODE -ne 0) {
-        Write-Host 'GitHub needs a personal access token for D1LFG with Contents: Read and write.'
-        Write-Host 'Use a GitHub token here, not your Bungie API key.'
-        Write-Host 'The token will not be shown while you type or saved in this project.'
+    if ($script:authVerified) { return }
+    if (-not $env:GH_TOKEN) {
+        Write-Host 'Enter a GitHub key for D1LFG with Contents: Read and write.'
+        Write-Host 'This is not your Bungie API key. It will not be shown or saved.'
         $secure = Read-Host 'GitHub token' -AsSecureString
         if ($secure.Length -eq 0) { throw 'A GitHub token is required.' }
         $pointer = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
@@ -96,11 +96,20 @@ function Ensure-GitHubAuth {
         } finally {
             [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($pointer)
         }
-        & gh auth status --hostname github.com *> $null
-        if ($LASTEXITCODE -ne 0) { throw 'GitHub rejected this token.' }
     }
-    # gh's credential helper reads GH_TOKEN from this process for Git pushes.
-    Run gh @('auth', 'setup-git', '--hostname', 'github.com')
+    $previousPreference = $ErrorActionPreference
+    try {
+        $ErrorActionPreference = 'Continue'
+        $account = & gh api user --jq .login 2>$null
+        $authExitCode = $LASTEXITCODE
+    } finally {
+        $ErrorActionPreference = $previousPreference
+    }
+    if ($authExitCode -ne 0 -or -not $account) {
+        throw 'GitHub rejected this key. Check that it is a GitHub token with access to D1LFG.'
+    }
+    $script:authVerified = $true
+    Write-Host "GitHub key accepted for $account."
 }
 
 function Update-Code([string]$commitMessage = '') {
@@ -133,7 +142,8 @@ function Update-Code([string]$commitMessage = '') {
         return
     }
     Ensure-GitHubAuth
-    Run git @('push', 'origin', 'main')
+    # Use the token for this push only; do not save it in Git's credential store.
+    Run git @('-c', 'credential.helper=', '-c', 'credential.helper=!gh auth git-credential', 'push', 'origin', 'main')
     Write-Host "Code updated: https://github.com/$repository"
 }
 
@@ -212,10 +222,12 @@ function Make-Release {
 try {
     Check-Repository
     if ($Action -eq 'Update') {
+        Ensure-GitHubAuth
         Update-Code
     } elseif ($Action -eq 'Version') {
         Write-Host (Next-ReleaseVersion)
     } else {
+        Ensure-GitHubAuth
         Make-Release
     }
     exit 0
