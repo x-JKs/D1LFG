@@ -39,7 +39,7 @@ py -3.11 -m pip install -r requirements.txt
 py -3.11 desktop.py
 ```
 
-To build and publish the portable EXE, run `Create-Release.bat`. It pushes any changed app files, picks the next version automatically, packages the EXE with an empty `settings` folder, and uploads the ZIP to GitHub.
+To build and publish the portable EXE, run `Create-Release.bat`. It pushes any changed app files, picks the next version automatically, checks release access before building, packages the EXE with an empty `settings` folder, and uploads the ZIP to GitHub. If an upload fails, run it again to resume the draft release without rebuilding the ZIP.
 
 ## Updating this repository
 

@@ -207,55 +207,98 @@ function Make-Release {
     if ($head -ne (GitValue @('rev-parse', 'origin/main'))) {
         throw 'The latest commit is not on GitHub yet. Run Update-GitHub.bat first.'
     }
-    $version = Next-ReleaseVersion
-    Write-Host "Publishing $version"
-    Ensure-GitHubAuth
-    if (-not (Get-Command py -ErrorAction SilentlyContinue)) {
-        throw 'Install Python 3.11 to build the portable EXE.'
-    }
-    Run py @('-3.11', '-m', 'pip', 'install', '-r', 'requirements.txt')
     $dist = Join-Path $repo 'dist'
     $build = Join-Path $repo 'build'
-    Run py @(
-        '-3.11', '-m', 'PyInstaller', '--noconfirm', '--clean', '--windowed',
-        '--onefile', '--name', 'DestinyXboxLFG-Portable',
-        '--icon', (Join-Path $repo 'icon.ico'),
-        '--add-data', "$(Join-Path $repo 'index.html');.",
-        '--distpath', $dist, '--workpath', $build, '--specpath', $build,
-        (Join-Path $repo 'desktop.py')
-    )
-    $exe = Join-Path $dist 'DestinyXboxLFG-Portable.exe'
-    if (-not (Test-Path -LiteralPath $exe)) {
-        throw 'The portable EXE was not built.'
+    $pendingFile = Join-Path $dist 'pending-release.json'
+    $resuming = $false
+    New-Item -ItemType Directory -Path $dist -Force | Out-Null
+
+    if (Test-Path -LiteralPath $pendingFile) {
+        $pending = Get-Content -LiteralPath $pendingFile -Raw | ConvertFrom-Json
+        if ($pending.commit -ne $head) {
+            throw 'An unfinished draft belongs to an earlier commit. Finish or remove that draft before releasing new code.'
+        }
+        $version = [string]$pending.version
+        $draft = & gh release view $version --repo $repository --json isDraft --jq .isDraft
+        if ($LASTEXITCODE -ne 0) {
+            throw "Could not inspect the unfinished $version release."
+        }
+        if ([string]$draft -eq 'true') {
+            $resuming = $true
+            Write-Host "Resuming draft $version"
+        } else {
+            Remove-Item -LiteralPath $pendingFile -Force
+        }
     }
-    $zip = Join-Path $dist "D1LFG-$version-Windows-Portable.zip"
-    if (Test-Path -LiteralPath $zip) {
-        Remove-Item -LiteralPath $zip -Force
+
+    if (-not $resuming) {
+        $version = Next-ReleaseVersion
     }
-    Add-Type -AssemblyName System.IO.Compression
-    Add-Type -AssemblyName System.IO.Compression.FileSystem
-    $archive = [System.IO.Compression.ZipFile]::Open($zip, [System.IO.Compression.ZipArchiveMode]::Create)
-    try {
-        $null = [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile(
-            $archive, $exe, 'DestinyXboxLFG-Portable.exe',
-            [System.IO.Compression.CompressionLevel]::Optimal
-        )
-        $null = $archive.CreateEntry('settings/')
-    } finally {
-        $archive.Dispose()
-    }
+
+    Write-Host "Publishing $version"
     $notesFile = Join-Path $dist "release-notes-$version.txt"
     [System.IO.File]::WriteAllText($notesFile, $notes, [System.Text.UTF8Encoding]::new($false))
+
+    if (-not $resuming) {
+        Write-Host 'Checking whether GitHub allows this key to create a release...'
+        try {
+            Run gh @(
+                'release', 'create', $version, '--draft', '--repo', $repository,
+                '--target', $head, '--title', "D1 LFG $version",
+                '--notes-file', $notesFile
+            )
+        } catch {
+            throw 'GitHub refused to create a release. Check that your token belongs to an account with access to D1LFG and grants Contents: Read and write. No build was started.'
+        }
+        $pending = @{ commit = $head; version = $version } | ConvertTo-Json -Compress
+        [System.IO.File]::WriteAllText($pendingFile, $pending, [System.Text.UTF8Encoding]::new($false))
+    }
+
+    $zip = Join-Path $dist "D1LFG-$version-Windows-Portable.zip"
+    if ($resuming -and (Test-Path -LiteralPath $zip)) {
+        Write-Host "Reusing the ZIP already built for $version"
+    } else {
+        if (-not (Get-Command py -ErrorAction SilentlyContinue)) {
+            throw 'Install Python 3.11 to build the portable EXE.'
+        }
+        Run py @('-3.11', '-m', 'pip', 'install', '-r', 'requirements.txt')
+        Run py @(
+            '-3.11', '-m', 'PyInstaller', '--noconfirm', '--clean', '--windowed',
+            '--onefile', '--name', 'DestinyXboxLFG-Portable',
+            '--icon', (Join-Path $repo 'icon.ico'),
+            '--add-data', "$(Join-Path $repo 'index.html');.",
+            '--distpath', $dist, '--workpath', $build, '--specpath', $build,
+            (Join-Path $repo 'desktop.py')
+        )
+        $exe = Join-Path $dist 'DestinyXboxLFG-Portable.exe'
+        if (-not (Test-Path -LiteralPath $exe)) {
+            throw 'The portable EXE was not built.'
+        }
+        if (Test-Path -LiteralPath $zip) {
+            Remove-Item -LiteralPath $zip -Force
+        }
+        Add-Type -AssemblyName System.IO.Compression
+        Add-Type -AssemblyName System.IO.Compression.FileSystem
+        $archive = [System.IO.Compression.ZipFile]::Open($zip, [System.IO.Compression.ZipArchiveMode]::Create)
+        try {
+            $null = [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile(
+                $archive, $exe, 'DestinyXboxLFG-Portable.exe',
+                [System.IO.Compression.CompressionLevel]::Optimal
+            )
+            $null = $archive.CreateEntry('settings/')
+        } finally {
+            $archive.Dispose()
+        }
+    }
+
     Write-Host "Uploading $zip"
     try {
-        Run gh @(
-            'release', 'create', $version, $zip, '--repo', $repository,
-            '--target', $head, '--title', "D1 LFG $version",
-            '--notes-file', $notesFile
-        )
+        Run gh @('release', 'upload', $version, $zip, '--repo', $repository, '--clobber')
+        Run gh @('release', 'edit', $version, '--repo', $repository, '--notes-file', $notesFile, '--draft=false')
     } catch {
-        throw "GitHub did not accept the release. If you saw HTTP 403, check that your token selects D1LFG and has Contents: Read and write. The built ZIP remains at $zip."
+        throw "The draft is still on GitHub and the ZIP remains at $zip. Run this batch file again to retry the upload."
     }
+    Remove-Item -LiteralPath $pendingFile -Force
     Write-Host "Release published: https://github.com/$repository/releases/tag/$version"
 }
 
